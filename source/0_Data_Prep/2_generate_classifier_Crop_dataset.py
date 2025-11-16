@@ -1,0 +1,113 @@
+import os, cv2, yaml, ast
+from pathlib import Path
+from tqdm import tqdm
+
+# ======================================
+# 自动定位项目根目录
+# ======================================
+SCRIPT_DIR = Path(__file__).resolve().parent              # .../source/0_Data_Prep
+PROJECT_ROOT = SCRIPT_DIR.parent.parent                   # .../COMP9517_CV
+RAW_ROOT = PROJECT_ROOT / "datasets" / "raw"              # 绝对路径：datasets/raw
+OUT_ROOT = PROJECT_ROOT / "datasets" / "agropest12_cls"   # 输出绝对路径
+
+print("Project root:", PROJECT_ROOT)
+print("Raw dataset root:", RAW_ROOT)
+
+
+# ======================================
+# 1. 加载类别名
+# ======================================
+def load_names():
+    yaml_path = RAW_ROOT / "data.yaml"
+    if not yaml_path.exists():
+        raise FileNotFoundError(f"data.yaml not found: {yaml_path}")
+
+    with open(yaml_path, "r") as f:
+        y = yaml.safe_load(f)
+
+    names = y.get("names")
+
+    # Case 1: 正常 list
+    if isinstance(names, list):
+        return names
+
+    # Case 2: names 是字符串（被 yaml 当作字符串解析）
+    if isinstance(names, str):
+        try:
+            parsed = ast.literal_eval(names)
+            if isinstance(parsed, list):
+                return parsed
+        except:
+            pass
+
+    raise ValueError(f"Cannot parse names: {names}")
+
+
+# ======================================
+# 2. 处理 train 或 valid
+# ======================================
+def export_split(split="train"):
+    print(f"\n=== Processing split: {split} ===")
+
+    names = load_names()
+
+    img_dir = RAW_ROOT / split / "images"
+    lbl_dir = RAW_ROOT / split / "labels"
+    out_base = OUT_ROOT / split
+    out_base.mkdir(parents=True, exist_ok=True)
+
+    img_paths = list(img_dir.glob("*.jpg"))
+    if not img_paths:
+        print(f"No images in {img_dir}")
+        return
+
+    for img_p in tqdm(img_paths, desc=f"Cropping {split}"):
+        lbl_p = lbl_dir / f"{img_p.stem}.txt"
+        if not lbl_p.exists():
+            continue
+
+        img = cv2.imread(str(img_p))
+        if img is None:
+            continue
+
+        h, w = img.shape[:2]
+
+        with open(lbl_p, "r") as f:
+            lines = f.readlines()
+
+        for i, line in enumerate(lines):
+            parts = line.strip().split()
+            if len(parts) < 5:
+                continue
+
+            cls_id = int(parts[0])
+            xc, yc, bw, bh = map(float, parts[1:5])
+
+            px = int((xc - bw/2) * w)
+            py = int((yc - bh/2) * h)
+            pw = int(bw * w)
+            ph = int(bh * h)
+
+            px = max(0, min(px, w-1))
+            py = max(0, min(py, h-1))
+            pw = max(1, min(pw, w - px))
+            ph = max(1, min(ph, h - py))
+
+            crop = img[py:py+ph, px:px+pw]
+
+            cls_name = names[cls_id] if 0 <= cls_id < len(names) else f"class_{cls_id}"
+            out_dir = out_base / cls_name
+            out_dir.mkdir(parents=True, exist_ok=True)
+
+            out_path = out_dir / f"{img_p.stem}_{i}.jpg"
+            cv2.imwrite(str(out_path), crop)
+
+    print(f"→ Crops saved to: {out_base}")
+
+
+# ======================================
+# 3. 主过程
+# ======================================
+if __name__ == "__main__":
+    for sp in ["train", "valid", "test"]:
+        export_split(sp)

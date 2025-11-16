@@ -1,0 +1,111 @@
+import os
+import json
+from pathlib import Path
+from PIL import Image
+
+# === 12-Class List ===
+YOLO_CLASSES = [
+    "Ants",
+    "Bees",
+    "Beetles",
+    "Caterpillars",
+    "Earthworms",
+    "Earwigs",
+    "Grasshoppers",
+    "Moths",
+    "Slugs",
+    "Snails",
+    "Wasps",
+    "Weevils"
+]
+
+# 自动定位项目根目录： COMP9517_CV/
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+RAW_ROOT = PROJECT_ROOT / "datasets/raw"
+
+
+def yolo_to_coco(split: str):
+    """
+    Convert YOLO annotations under datasets/raw/{split}/
+    into one COCO-format JSON file.
+    """
+
+    img_dir = RAW_ROOT / split / "images"
+    label_dir = RAW_ROOT / split / "labels"
+    out_json = RAW_ROOT / f"{split}.json"
+
+    images = []
+    annotations = []
+    categories = []
+
+    ann_id = 1
+    img_id = 1
+
+    # ----- COCO category list -----
+    for cid, name in enumerate(YOLO_CLASSES):
+        categories.append({
+            "id": cid + 1,      # COCO is 1-based
+            "name": name,
+            "supercategory": "insect"
+        })
+
+    # ----- Iterate through images -----
+    for img_path in sorted(img_dir.glob("*.jpg")):
+
+        # Load image size
+        with Image.open(img_path) as img:
+            w, h = img.size
+
+        images.append({
+            "id": img_id,
+            "file_name": img_path.name,
+            "width": w,
+            "height": h
+        })
+
+        # YOLO label txt
+        label_path = label_dir / (img_path.stem + ".txt")
+
+        if label_path.exists():
+            with open(label_path, "r") as f:
+                for line in f:
+                    cls, xc, yc, bw, bh = map(float, line.split())
+
+                    # YOLO → COCO (x,y,w,h)
+                    x = (xc - bw / 2) * w
+                    y = (yc - bh / 2) * h
+                    ww = bw * w
+                    hh = bh * h
+
+                    annotations.append({
+                        "id": ann_id,
+                        "image_id": img_id,
+                        "category_id": int(cls) + 1,  # YOLO 0-based → COCO 1-based
+                        "bbox": [x, y, ww, hh],
+                        "area": ww * hh,
+                        "iscrowd": 0
+                    })
+                    ann_id += 1
+
+        img_id += 1
+
+    # ----- Save JSON -----
+    coco_dict = {
+        "info": {"description": f"AgroPest {split} dataset"},
+        "licenses": [],
+        "images": images,
+        "annotations": annotations,
+        "categories": categories
+    }
+
+    with open(out_json, "w") as f:
+        json.dump(coco_dict, f, indent=2)
+
+    print(f"[OK] Saved COCO JSON: {out_json}")
+    print(f"     images = {len(images)}, annotations = {len(annotations)}")
+
+
+if __name__ == "__main__":
+    for sp in ["train", "valid", "test"]:
+        yolo_to_coco(sp)
+
