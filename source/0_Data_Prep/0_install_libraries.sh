@@ -24,6 +24,8 @@ echo "================ Installing core DL libraries ================"
 pip install numpy==1.26.4
 pip install opencv-python==4.9.0.80
 pip install scikit-learn
+pip isntall pandas
+pip install seaborn
 
 # --------------------------------------------------------
 # 1. Install PyTorch (Stable + GPU)

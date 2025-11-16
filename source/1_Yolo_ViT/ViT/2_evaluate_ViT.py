@@ -69,7 +69,7 @@ def evaluate_vit():
         num_classes=len(class_names)
     )
     model.load_state_dict(torch.load(
-        "outputs/3.Classifier/ViT/vit_b16_best.pth",   # 你的 best.pth 路径
+        root+"outputs/3.Classifier/ViT/vit_b16_best.pth",   # 你的 best.pth 路径
         map_location=device
     ))
     model.to(device)

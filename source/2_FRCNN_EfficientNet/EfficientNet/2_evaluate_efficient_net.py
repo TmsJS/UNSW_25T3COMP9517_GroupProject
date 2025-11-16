@@ -53,8 +53,8 @@ def evaluate_effic():
         transforms.ToTensor(),
         transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
     ])
-
-    val_dir = "datasets/agropest12_cls/valid"
+    root = "/home/thomas/My_Programs/COMP9517_CV/"
+    val_dir = root+"datasets/agropest12_cls/valid"
     val_set = datasets.ImageFolder(val_dir, tfm_val)
     val_loader = DataLoader(val_set, batch_size=64, shuffle=False)
 
@@ -73,7 +73,8 @@ def evaluate_effic():
     model.classifier[1] = nn.Linear(in_features, num_classes)
 
     # 加载训练好的 best.pth
-    weight_path = "outputs/3.Classifier/EfficientNet/efficientnet_b4_best.pth"
+
+    weight_path = root + "outputs/3.Classifier/EfficientNet/efficientnet_b4_best.pth"
     model.load_state_dict(torch.load(weight_path, map_location=device))
     
     model.to(device)
