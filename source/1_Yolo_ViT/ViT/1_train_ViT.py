@@ -1,0 +1,182 @@
+import os, torch, timm
+from tqdm import tqdm
+from torch import nn
+from torch.utils.data import DataLoader
+from torchvision import datasets, transforms
+from torch.optim.lr_scheduler import CosineAnnealingLR
+from torch.cuda.amp import autocast, GradScaler
+import matplotlib.pyplot as plt
+import seaborn as sns
+import pandas as pd
+import time
+from datetime import timedelta
+
+# Define ImageNet Mean and std
+IMAGENET_MEAN=(0.485,0.456,0.406)
+IMAGENET_STD =(0.229,0.224,0.225)
+
+def train_ViT(num_workers = 8):
+    
+    # 1. Model load
+    model = timm.create_model(
+        "vit_base_patch16_224",
+        pretrained=True,
+        num_classes=12
+    )
+
+    # Data transforms
+    tfm_train = transforms.Compose([
+        transforms.RandomResizedCrop(224, scale=(0.7, 1.0)),
+        transforms.RandomHorizontalFlip(),
+        transforms.ColorJitter(0.3, 0.3, 0.3, 0.1),
+        transforms.RandomRotation(5),
+        transforms.ToTensor(),
+        transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+        transforms.RandomErasing(p=0.1, scale=(0.02, 0.2)),
+    ])
+    tfm_val = transforms.Compose([
+        transforms.Resize((224,224)),
+        transforms.ToTensor(),
+        transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+    ])
+    
+    train_path = "/home/thomas/My_Programs/COMP9517_CV/datasets/agropest12_cls/train"
+    valid_path ="/home/thomas/My_Programs/COMP9517_CV/datasets/agropest12_cls/valid"
+
+    train_set = datasets.ImageFolder(train_path, tfm_train)
+    val_set   = datasets.ImageFolder(valid_path, tfm_val)
+
+    os.makedirs("/home/thomas/My_Programs/COMP9517_CV/outputs/3.Classifier/ViT", exist_ok=True)
+
+    train_loader = DataLoader(train_set, batch_size=64, shuffle=True, num_workers=num_workers,
+                              pin_memory=True, persistent_workers=True)
+    val_loader   = DataLoader(val_set, batch_size=64, shuffle=False, num_workers=num_workers,
+                              pin_memory=True, persistent_workers=True)
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model = model.to(device)
+
+    history = {"train_loss": [], "val_loss": [], "val_acc": []}
+    crit = nn.CrossEntropyLoss()
+
+    @torch.inference_mode()
+    def evaluate():
+        model.eval()
+        tot=0; correct=0; loss_sum=0.0
+        for x,y in val_loader:
+            x,y = x.to(device,non_blocking=True), y.to(device,non_blocking=True)
+            logits = model(x)
+            loss = crit(logits,y)
+            loss_sum += loss.item() * y.size(0)
+            pred = logits.argmax(1)
+            correct += (pred==y).sum().item()
+            tot += y.size(0)
+        return loss_sum/max(1,tot), correct/max(1,tot)
+
+    best_acc = -1.0
+    patience = 6
+    bad_epochs = 0
+    epochs = 20
+    best_path = "/home/thomas/My_Programs/COMP9517_CV/outputs/3.Classifier/ViT/vit_b16_best.pth"
+
+    opt = torch.optim.AdamW(model.parameters(), lr=3e-5, weight_decay=0.1)
+    scheduler = CosineAnnealingLR(opt, T_max=epochs)
+    scaler = GradScaler(enabled=(device=="cuda"))
+
+    # ------------------------------------------
+    #  Start total training timer
+    # ------------------------------------------
+    total_start_time = time.time()
+    # ------------------------------------------
+
+    for epoch in range(epochs):
+
+        # epoch start time
+        epoch_start = time.time()
+
+        model.train()
+        running = 0.0
+        seen = 0
+        
+        pbar = tqdm(enumerate(train_loader), 
+                    total=len(train_loader), 
+                    desc=f"Epoch {epoch+1}/{epochs}",
+                    ncols=100)
+    
+        for it, (x, y) in pbar:
+            x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+            opt.zero_grad(set_to_none=True)
+
+            with autocast(enabled=(device=="cuda")):
+                logits = model(x)
+                loss = crit(logits, y)
+
+            scaler.scale(loss).backward()
+            scaler.step(opt)
+            scaler.update()
+
+            bs = y.size(0)
+            running += loss.item() * bs
+            seen += bs
+
+            pbar.set_postfix({"train_loss": f"{running/seen:.4f}"})
+    
+        val_loss, val_acc = evaluate()
+        scheduler.step()
+        lr_now = scheduler.get_last_lr()[0]
+        train_loss = running / max(1, seen)
+
+        epoch_time = time.time() - epoch_start
+
+        print(f"\nEpoch {epoch+1}/{epochs} | "
+              f"train_loss={train_loss:.4f} | val_loss={val_loss:.4f} | "
+              f"val_acc={val_acc:.4%} | lr={lr_now:.6f} | "
+              f"epoch_time={timedelta(seconds=int(epoch_time))}")
+
+        history["train_loss"].append(train_loss)
+        history["val_loss"].append(val_loss)
+        history["val_acc"].append(val_acc)
+
+        if val_acc > best_acc:
+            best_acc = val_acc
+            bad_epochs = 0
+            torch.save(model.state_dict(), best_path)
+            print(f"[save] best @ acc={best_acc:.4%} -> {best_path}")
+        else:
+            bad_epochs += 1
+            if bad_epochs >= patience:
+                print(f"[Early stop] no improve in {patience} epochs. best acc={best_acc:.4%}")
+                break
+
+    # ------------------------------------------
+    #  Total training time
+    # ------------------------------------------
+    total_time = time.time() - total_start_time
+    print(f"\n[Total Training Time] {timedelta(seconds=int(total_time))}")
+    # ------------------------------------------
+
+    print(f"[done] Best val acc: {best_acc:.4%}")
+
+    df = pd.DataFrame({
+        "epoch": range(1, len(history["train_loss"]) + 1),
+        "Train Loss": history["train_loss"],
+        "Val Loss": history["val_loss"],
+        "Val Accuracy": history["val_acc"],
+    })
+
+    sns.set_theme(style="whitegrid", font_scale=1.1)
+    plt.figure(figsize=(9,6))
+    sns.lineplot(data=df, x="epoch", y="Train Loss", label="Train Loss")
+    sns.lineplot(data=df, x="epoch", y="Val Loss", label="Val Loss")
+    sns.lineplot(data=df, x="epoch", y="Val Accuracy", label="Val Accuracy", color="green")
+    plt.title("ViT-B16 Training Curve")
+    plt.xlabel("Epoch")
+    plt.ylabel("Value")
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig("/home/thomas/My_Programs/COMP9517_CV/outputs/3.Classifier/ViT/training_curve_seaborn.png", dpi=300)
+    plt.close()
+    print("[plot] Saved to outputs/3.Classifier/ViT/training_curve_seaborn.png")
+
+if __name__ == "__main__":
+    train_ViT(num_workers = 12)

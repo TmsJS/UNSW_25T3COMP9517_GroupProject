@@ -1,0 +1,64 @@
+import os
+import shutil
+import json
+from ultralytics import YOLO
+import matplotlib.pyplot as plt
+import pandas as pd
+
+# If Macbook, you can use apple MPS（Metal Performance Shaders）to accelerate training
+# Because ultralytics supports it, whiles pytorch doesn't
+#device = "mps" if torch.backends.mps.is_available() else "cpu"
+#print("Using device:", device)
+
+# If Windows, PLEASE do not execute this 
+# and in Yolo model.train(device="mps"（Mac）,--> device=0（Windows Cuda）,)
+
+root = "/home/thomas/My_Programs/COMP9517_CV"
+DATA_YAML = root + "/datasets/raw/data.yaml"
+OUT_DIR = root +"/outputs/2.Detector/Yolo"
+os.makedirs(OUT_DIR, exist_ok=True)
+
+# 初始化yolo模型为"yolo11n.pt"，注意这是比较新的模型，需要同步更新ultralytics才能下载到
+model = YOLO("yolo11n")         #会自动下载到本地
+
+
+model.train(
+    data=DATA_YAML,                   # Yolo 的数据配置文件
+    epochs=100,                       # 训练100个epoch
+    imgsz=640,                       # 调低分辨率至(640*640)提速
+    batch=16,                        # 自动批大小
+    project=OUT_DIR,                # 指定yolo训练结果的保存位置为
+    name="yolo11n_agropest_offline",  # "./outputs/2.Detector/Yolo/yolo11n_agropest_offline"
+    pretrained=True,                # 使用预训练模型，不要从头训
+    plots=True,                     # 不画图
+    val=True,
+    amp=False,                   
+    device=0,                        # 使用GPU
+    #device="mps",                    # Macbook 使用MPS
+    workers=12,                       # Dataloader线程
+    #save_period=5,                   # 每5个epoch保存一次
+    patience=15,                     # 若15个epoch无提升则提前停止
+    mosaic=1.0, copy_paste=0.2, mixup=0.1, cls=0.7,#用于改善数据不均衡的参数
+)
+
+# 根据yolo训练完毕的results.csv文件，绘制一个简要的training_summary图片
+# 存放到原始模型的文件夹“yolo11n_agropest_offline”里，和其他指标在一起
+output_dir = "/home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Yolo/yolo11n_agropest_offline"
+results_csv = "/home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Yolo/yolo11n_agropest_offline/results.csv"
+
+if os.path.exists(results_csv):
+    df = pd.read_csv(results_csv)
+    plt.figure(figsize=(10, 6))
+    plt.plot(df["epoch"], df["train/box_loss"], label="Box Loss")
+    plt.plot(df["epoch"], df["train/cls_loss"], label="Cls Loss")
+    plt.plot(df["epoch"], df["metrics/mAP50(B)"], label="mAP50")
+    plt.xlabel("Epoch")
+    plt.ylabel("Value")
+    plt.title("Training Progress (Loss & mAP)")
+    plt.legend()
+    plt.grid(True)
+    plt.savefig(os.path.join(output_dir, "training_summary.png"), dpi=300)
+    plt.close()
+    print(f"A training_summary plot has generated:{output_dir}/training_summary.png")
+else:
+    print("Can't find file results.csv, skip training_summary plotting")

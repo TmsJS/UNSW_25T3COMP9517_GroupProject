@@ -1,0 +1,186 @@
+import os, torch
+from torch import nn
+from torch.utils.data import DataLoader
+from torchvision import datasets, transforms, models
+from torch.optim.lr_scheduler import CosineAnnealingLR
+from torch.cuda.amp import autocast, GradScaler
+import matplotlib.pyplot as plt
+import seaborn as sns
+import pandas as pd
+from tqdm import tqdm
+
+# =========================================================
+# 基础配置
+# =========================================================
+IMAGENET_MEAN = (0.485, 0.456, 0.406)
+IMAGENET_STD  = (0.229, 0.224, 0.225)
+NUM_CLASSES   = 12
+EPOCHS        = 40      # 在4060上，平均3分45秒一个epoch
+BATCH_SIZE    = 8      # B4模型大一点，减小batch防显存爆
+LR            = 1e-4
+WEIGHT_DECAY  = 1e-4
+NUM_WORKER = 12
+PATIENCE      = 8       # early stop, 没耐心可以调小一点，比如4
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+
+print(f"[INFO] Using device: {DEVICE}")
+
+# =========================================================
+# 数据增强与数据加载
+# =========================================================
+tfm_train = transforms.Compose([
+    transforms.RandomResizedCrop(380, scale=(0.7, 1.0)),
+    transforms.RandomHorizontalFlip(),
+    transforms.ColorJitter(0.3, 0.3, 0.3, 0.1),
+    transforms.RandomRotation(15),
+    transforms.ToTensor(),
+    transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+    transforms.RandomErasing(p=0.1, scale=(0.02, 0.1)),
+])
+
+tfm_val = transforms.Compose([
+    transforms.Resize((380, 380)),
+    transforms.ToTensor(),
+    transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+])
+
+#root="/home/thomas/My_Programs/COMP9517_CV/datasets/agropest12_cls"
+train_set = datasets.ImageFolder("/home/thomas/My_Programs/COMP9517_CV/datasets/agropest12_cls/train", tfm_train)
+val_set   = datasets.ImageFolder("/home/thomas/My_Programs/COMP9517_CV/datasets/agropest12_cls/valid", tfm_val)
+
+
+train_loader = DataLoader(train_set, batch_size=BATCH_SIZE,
+                          shuffle=True, num_workers=NUM_WORKER,
+                          pin_memory=True, persistent_workers=True)
+
+val_loader = DataLoader(val_set, batch_size=BATCH_SIZE,
+                        shuffle=False, num_workers=NUM_WORKER,
+                        pin_memory=True, persistent_workers=True)
+
+out_dir="/home/thomas/My_Programs/COMP9517_CV/outputs/3.Classifier/EfficientNet"
+os.makedirs(out_dir, exist_ok=True)
+
+# =========================================================
+# 模型定义 (EfficientNet-B4)
+# EfficientNet版本从B0-B7，量级由轻到重，训练时显卡需求也依次加重
+# 这里选择了B4版本，训练显卡是4060
+# =========================================================
+print("[INFO] Loading EfficientNet_B4 ...")
+model = models.efficientnet_b4(weights=models.EfficientNet_B4_Weights.IMAGENET1K_V1)
+
+
+# 修改分类头为12类
+in_features = model.classifier[1].in_features
+model.classifier[1] = nn.Linear(in_features, NUM_CLASSES)
+model = model.to(DEVICE)
+
+# =========================================================
+# 优化器、调度器、损失函数
+# =========================================================
+opt = torch.optim.AdamW(model.parameters(), lr=LR, weight_decay=WEIGHT_DECAY)
+scheduler = CosineAnnealingLR(opt, T_max=EPOCHS)
+crit = nn.CrossEntropyLoss()
+scaler = GradScaler(enabled=(DEVICE == "cuda"))
+
+# =========================================================
+# 验证函数
+# =========================================================
+@torch.inference_mode()
+def evaluate():
+    model.eval()
+    tot = 0; correct = 0; loss_sum = 0.0
+    
+    val_pbar = tqdm(val_loader, desc="Validating", ncols=100)
+    
+    for x, y in val_pbar:
+        x, y = x.to(DEVICE, non_blocking=True), y.to(DEVICE, non_blocking=True)
+        logits = model(x)
+        loss = crit(logits, y)
+        loss_sum += loss.item() * y.size(0)
+        pred = logits.argmax(1)
+        correct += (pred == y).sum().item()
+        tot += y.size(0)
+        
+        val_pbar.set_postfix({
+            "val_loss": f"{loss_sum / tot:.4f}",
+            "val_acc": f"{correct / tot:.4f}"
+        })
+    return loss_sum / max(1, tot), correct / max(1, tot)
+
+# =========================================================
+# 训练主循环
+# =========================================================
+best_acc = -1.0
+bad_epochs = 0
+history = {"train_loss": [], "val_loss": [], "val_acc": []}
+best_path = "/home/thomas/My_Programs/COMP9517_CV/outputs/3.Classifier/EfficientNet/efficientnet_b4_best.pth"
+
+for epoch in range(EPOCHS):
+    model.train()
+    running = 0.0; seen = 0
+
+    pbar = tqdm(train_loader, desc=f"Epoch {epoch+1}/{EPOCHS}", ncols=100)
+    for it, (x, y) in enumerate(pbar):
+        x, y = x.to(DEVICE, non_blocking=True), y.to(DEVICE, non_blocking=True)
+        opt.zero_grad(set_to_none=True)
+        
+        with autocast(enabled=(DEVICE == "cuda")):
+            logits = model(x)
+            loss = crit(logits, y)
+            
+        scaler.scale(loss).backward()
+        scaler.step(opt)
+        scaler.update()
+
+        bs = y.size(0)
+        running += loss.item() * bs
+        seen += bs
+        pbar.set_postfix(train_loss=f"{running/seen:.4f}")
+
+    
+    val_loss, val_acc = evaluate()
+    scheduler.step()
+    lr_now = scheduler.get_last_lr()[0]
+    train_loss = running / max(1, seen)
+    print(f"\nEpoch {epoch+1:02d}/{EPOCHS} | train_loss={train_loss:.4f} | val_loss={val_loss:.4f} | val_acc={val_acc:.4%} | lr={lr_now:.6f}")
+
+    history["train_loss"].append(train_loss)
+    history["val_loss"].append(val_loss)
+    history["val_acc"].append(val_acc)
+
+    #Early-Stopping
+    if val_acc > best_acc:
+        best_acc = val_acc
+        bad_epochs = 0
+        torch.save(model.state_dict(), best_path)
+        print(f"[save] best acc={best_acc:.4%} -> {best_path}")
+    else:
+        bad_epochs += 1
+        if bad_epochs >= PATIENCE:
+            print(f"[early stop] no improve in {PATIENCE} epochs. best acc={best_acc:.4%}")
+            break
+
+print(f"[done] Best val acc: {best_acc:.4%}")
+
+# =========================================================
+# 绘制曲线
+# =========================================================
+df = pd.DataFrame({
+    "epoch": range(1, len(history["train_loss"]) + 1),
+    "Train Loss": history["train_loss"],
+    "Val Loss": history["val_loss"],
+    "Val Accuracy": history["val_acc"],
+})
+sns.set_theme(style="whitegrid", font_scale=1.1)
+plt.figure(figsize=(9,6))
+sns.lineplot(data=df, x="epoch", y="Train Loss", label="Train Loss")
+sns.lineplot(data=df, x="epoch", y="Val Loss", label="Val Loss")
+sns.lineplot(data=df, x="epoch", y="Val Accuracy", label="Val Accuracy", color="green")
+plt.title("EfficientNet-B4 Training Curve")
+plt.xlabel("Epoch")
+plt.ylabel("Value")
+plt.legend()
+plt.tight_layout()
+plt.savefig("/home/thomas/My_Programs/COMP9517_CV/outputs/3.Classifier/EfficientNet/training_curve_effnet_b4.png", dpi=300)
+plt.close()
+print("[plot] Saved to outputs/3.Classifier/EfficientNet/training_curve_effnet_b4.png")
