@@ -1,6 +1,5 @@
 #Faster R-CNN training for AgroPest12 dataset
 import platform
-import time
 import os, random, json, torch
 from torchvision.models.detection import fasterrcnn_resnet50_fpn
 from torchvision.transforms import functional as F
