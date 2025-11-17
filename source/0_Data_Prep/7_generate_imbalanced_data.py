@@ -1,0 +1,31 @@
+import os, random, shutil
+from pathlib import Path
+
+SRC = Path("/home/thomas/My_Programs/COMP9517_CV/datasets/agropest12_cls/train")
+DST = Path("/home/thomas/My_Programs/COMP9517_CV/datasets/agropest12_cls/train_imbalanced")
+DST.mkdir(parents=True, exist_ok=True)
+
+# 设置少数类
+minority_classes = ["Slugs", "Weevils", "Beetles"]
+
+ratio = 0.05     # 使用5%，你可以改成0.10
+
+for cls in os.listdir(SRC):
+    src_dir = SRC / cls
+    dst_dir = DST / cls
+    dst_dir.mkdir(parents=True, exist_ok=True)
+
+    imgs = [p for p in src_dir.glob("*.jpg")]
+
+    if cls in minority_classes:
+        keep_n = max(1, int(len(imgs) * ratio))
+        imgs = random.sample(imgs, keep_n)
+    else:
+        # 多数类全部保留
+        pass
+
+    # 复制文件
+    for img in imgs:
+        shutil.copy2(img, dst_dir / img.name)
+
+print("Imbalanced version saved to:", DST)

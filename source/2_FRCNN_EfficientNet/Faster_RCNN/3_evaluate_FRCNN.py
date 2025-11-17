@@ -129,7 +129,7 @@ class AgroPestRCNNDataset(Dataset):
     def __len__(self):
         return len(self.imgs)
 
-val_ds = AgroPestRCNNDataset("datasets/raw", "valid")
+val_ds = AgroPestRCNNDataset("/home/thomas/My_Programs/COMP9517_CV/datasets/raw", "valid")
 val_loader = DataLoader(val_ds, batch_size=4, shuffle=False, collate_fn=collate_fn)
 
 
@@ -193,7 +193,7 @@ def run_coco_eval(model, loader, device, gt_json, save_json):
 # ----------------------------------------------------------
 # 3. overall Precision / Recall (IoU > 0.5)
 # ----------------------------------------------------------
-def compute_overall_precision_recall(model, loader, device, score_thr=0.7):
+def compute_overall_precision_recall(model, loader, device, score_thr=0.01):
     TP = FP = FN = 0
 
     model.eval()

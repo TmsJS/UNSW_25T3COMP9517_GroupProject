@@ -10,6 +10,8 @@ from tqdm import tqdm
 import platform
 from pycocotools.coco import COCO
 from pycocotools.cocoeval import COCOeval
+import albumentations as A
+from albumentations.pytorch import ToTensorV2
 
 # YOLO Classes
 YOLO_CLASSES = [
@@ -43,90 +45,144 @@ def collate_fn(batch):
     """
     return tuple(zip(*batch))
 
-
 class AgroPestEffDetDataset(Dataset):
     """
-    读取 YOLO txt → 训练 EfficientDet：
-    - labels: YOLO class (0~11)
-    - EfficientDet 内部 cls: 0~11
-    - COCO json 用于 image_id 映射 (file_name → COCO id)
+    YOLO txt → EfficientDet → 完整版 Dataset
+    ✔ 支持 albumentations
+    ✔ 自动 clip 边界
+    ✔ train / valid 不同增强
+    ✔ ToTensorV2 输出 torch.Tensor
+    ✔ normalize 与 effdet 保持一致
     """
-    def __init__(self, root, split="train", subset_ratio=1.0, seed=9517):
+
+    def __init__(self, root, split="train", subset_ratio=1.0, seed=9517, img_size=640):
+        self.img_size = img_size
         self.img_dir = os.path.join(root, split, "images")
         self.label_dir = os.path.join(root, split, "labels")
 
-        self.imgs = sorted([f for f in os.listdir(self.img_dir)
-                            if f.endswith(".jpg")])
+        self.imgs = sorted([f for f in os.listdir(self.img_dir) if f.endswith(".jpg")])
 
-        # 子集采样（可选）
+        # subset
         if 0 < subset_ratio < 1.0:
             random.seed(seed)
             n = int(len(self.imgs) * subset_ratio)
-            self.imgs = random.sample(self.imgs, n)
-            self.imgs = sorted(self.imgs)
+            self.imgs = sorted(random.sample(self.imgs, n))
             print(f"[INFO] Using {n} images for split='{split}'")
 
-        # 读取 COCO JSON，用于 file_name → image_id
-        ann_path = os.path.join(root, f"{split}.json")
-        coco = json.load(open(ann_path))
-        self.id_map = {img["file_name"]: img["id"] for img in coco["images"]}
+        # COCO ID mapping
+        ann = json.load(open(os.path.join(root, f"{split}.json")))
+        self.id_map = {img["file_name"]: img["id"] for img in ann["images"]}
 
-    def __getitem__(self, idx):
-        img_name = self.imgs[idx]
-        img_path = os.path.join(self.img_dir, img_name)
-        label_path = os.path.join(self.label_dir,
-                                  img_name.replace(".jpg", ".txt"))
+        # -------------------------
+        # Albumentations transforms
+        # -------------------------
+        if split == "train":
+            self.transform = A.Compose(
+                [
+                    A.HorizontalFlip(p=0.5),
+                    A.ShiftScaleRotate(
+                        shift_limit=0.05,
+                        scale_limit=0.10,
+                        rotate_limit=8,
+                        border_mode=0,
+                        p=0.5
+                    ),
+                    A.RandomBrightnessContrast(p=0.4),
+                    A.HueSaturationValue(
+                        hue_shift_limit=10,
+                        sat_shift_limit=15,
+                        val_shift_limit=10,
+                        p=0.3
+                    ),
+                    A.GaussNoise(p=0.15),
+                    A.MotionBlur(p=0.1),
 
-        img = Image.open(img_path).convert("RGB")
-        w, h = img.size
-
-        boxes = []
-        labels = []
-
-        if os.path.exists(label_path):
-            with open(label_path) as f:
-                for line in f:
-                    c, x, y, bw, bh = map(float, line.strip().split())
-
-                    xmin = (x - bw / 2) * w
-                    ymin = (y - bh / 2) * h
-                    xmax = (x + bw / 2) * w
-                    ymax = (y + bh / 2) * h
-
-                    xmin = max(0, xmin)
-                    ymin = max(0, ymin)
-                    xmax = min(w - 1, xmax)
-                    ymax = min(h - 1, ymax)
-
-                    if xmax <= xmin or ymax <= ymin:
-                        continue
-
-                    boxes.append([xmin, ymin, xmax, ymax])
-                    # 对于 EfficientDet: class 从 0 开始
-                    labels.append(int(c))  # 0~11
-
-        if len(boxes) == 0:
-            boxes = torch.zeros((0, 4), dtype=torch.float32)
-            labels = torch.zeros((0,), dtype=torch.int64)
+                    A.Resize(img_size, img_size),
+                    A.Normalize(mean=(0,0,0), std=(1,1,1), max_pixel_value=255),
+                    ToTensorV2()
+                ],
+                bbox_params=A.BboxParams(
+                    format="pascal_voc",
+                    label_fields=["cls"],
+                    min_area=4,
+                    min_visibility=0.1
+                )
+            )
         else:
-            boxes = torch.as_tensor(boxes, dtype=torch.float32)
-            labels = torch.as_tensor(labels, dtype=torch.int64)
+            # VALIDATION / TEST
+            self.transform = A.Compose(
+                [
+                    A.Resize(img_size, img_size),
+                    A.Normalize(mean=(0,0,0), std=(1,1,1), max_pixel_value=255),
+                    ToTensorV2()
+                ],
+                bbox_params=A.BboxParams(
+                    format="pascal_voc",
+                    label_fields=["cls"]
+                )
+            )
 
-        coco_image_id = self.id_map[img_name]
-
-        target = {
-            "bbox": boxes,         # [N, 4] xyxy
-            "cls": labels,         # [N] 0~11
-            "image_id": int(coco_image_id)
-        }
-
-        img = F.to_tensor(img)    # [3, H, W], 0~1
-
-        return img, target
-
+    # -------------------------
     def __len__(self):
         return len(self.imgs)
 
+    # -------------------------
+    def __getitem__(self, idx):
+        img_name = self.imgs[idx]
+        img_path = os.path.join(self.img_dir, img_name)
+        lbl_path = os.path.join(self.label_dir, img_name.replace(".jpg", ".txt"))
+
+        # load image
+        img = np.array(Image.open(img_path).convert("RGB"))
+        h, w, _ = img.shape
+
+        # load YOLO txt
+        boxes = []
+        labels = []
+
+        if os.path.exists(lbl_path):
+            for line in open(lbl_path):
+                c, x, y, bw, bh = map(float, line.strip().split())
+
+                xmin = (x - bw/2) * w
+                ymin = (y - bh/2) * h
+                xmax = (x + bw/2) * w
+                ymax = (y + bh/2) * h
+
+                boxes.append([xmin, ymin, xmax, ymax])
+                labels.append(int(c))
+
+        # albumentations
+        if len(boxes) == 0:
+            transformed = self.transform(image=img, bboxes=[], cls=[])
+            img = transformed["image"]
+            boxes = []
+            labels = []
+        else:
+            transformed = self.transform(image=img, bboxes=boxes, cls=labels)
+            img = transformed["image"]               # torch.Tensor C,H,W
+            boxes = np.array(transformed["bboxes"])  # numpy
+            labels = transformed["cls"]
+
+            # -------------------------
+            # clip boxes to image size
+            # -------------------------
+            boxes[:, 0] = np.clip(boxes[:, 0], 0, self.img_size)
+            boxes[:, 1] = np.clip(boxes[:, 1], 0, self.img_size)
+            boxes[:, 2] = np.clip(boxes[:, 2], 0, self.img_size)
+            boxes[:, 3] = np.clip(boxes[:, 3], 0, self.img_size)
+
+        # convert to tensor
+        boxes = torch.tensor(boxes, dtype=torch.float32)
+        labels = torch.tensor(labels, dtype=torch.int64)
+
+        target = {
+            "bbox": boxes,
+            "cls": labels,
+            "image_id": self.id_map[img_name]
+        }
+
+        return img, target
 
 # ============================================================
 # 3. EfficientDet 预测结果 → COCO 格式
@@ -248,11 +304,11 @@ def print_header(model, optimizer, scheduler, train_ds_len, val_ds_len, epochs, 
 
 
 # ============================================================
-# 6. 创建 EfficientDet 模型
+# 6. 创建 EfficientDet 模型 = "tf_efficientdet_d2"
 # ============================================================
 
 def create_efficientdet(num_classes=NUM_CLASSES,
-                        model_name="tf_efficientdet_lite3"):
+                        model_name="tf_efficientdet_d2"):
     # effdet 官方接口
     net = create_model(
         model_name,
@@ -318,8 +374,10 @@ def train_efficientdet(
     # ------------------------------
     # EfficientDet 更推荐 AdamW
     optimizer = torch.optim.AdamW(model_train.parameters(), lr=lr, weight_decay=1e-4)
-    scheduler = torch.optim.lr_scheduler.MultiStepLR(
-        optimizer, milestones=[16, 22], gamma=0.1
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+            optimizer,
+            T_max=num_epochs,   # 整个训练周期做一个完整的 cosine
+            eta_min=1e-6        # 最低学习率，可调
     )
 
     # AMP
@@ -459,7 +517,7 @@ if __name__ == "__main__":
     train_efficientdet(
             root="/home/thomas/My_Programs/COMP9517_CV/datasets/raw",
             subset_ratio=1.0, 
-            num_epochs=75,
+            num_epochs=100,
             patience=10,
             batch_size=4,                 #不要开太大，4已经很大了，1个epoch大概25分钟
             lr=2e-4,                      # 建议 EffDet 用稍小 LR

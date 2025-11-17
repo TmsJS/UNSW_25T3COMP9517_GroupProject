@@ -1,0 +1,76 @@
+import os
+import json
+from pathlib import Path
+from PIL import Image
+import numpy as np
+
+YOLO_CLASSES = [
+    "Ants","Bees","Beetles","Caterpillars","Earthworms",
+    "Earwigs","Grasshoppers","Moths","Slugs","Snails","Wasps","Weevils"
+]
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+RAW_ROOT = PROJECT_ROOT / "datasets/raw"
+
+def analyze_split(split):
+    img_dir = RAW_ROOT / split / "images"
+    label_dir = RAW_ROOT / split / "labels"
+
+    print(f"\n===== Analyzing split: {split} =====")
+    print("images:", img_dir)
+    print("labels:", label_dir)
+
+    total_boxes = 0
+    small, medium, large = 0, 0, 0
+    class_area = {i: [] for i in range(len(YOLO_CLASSES))}
+
+    for img_path in sorted(img_dir.glob("*.jpg")):
+        with Image.open(img_path) as im:
+            w, h = im.size
+
+        label_path = label_dir / (img_path.stem + ".txt")
+        if not label_path.exists():
+            continue
+
+        with open(label_path) as f:
+            for line in f:
+                c, xc, yc, bw, bh = map(float, line.split())
+                class_id = int(c)
+
+                # convert YOLO to pixel size
+                box_w = bw * w
+                box_h = bh * h
+                area = box_w * box_h
+
+                total_boxes += 1
+                class_area[class_id].append(area)
+
+                # COCO definition
+                if area < 1024:      # <32x32
+                    small += 1
+                elif area < 9216:    # <96x96
+                    medium += 1
+                else:
+                    large += 1
+
+    # Summary
+    print("\n--- Global Stats ---")
+    print(f"Total boxes: {total_boxes}")
+    print(f"Small (<1024 px): {small} ({small/total_boxes*100:.1f}%)")
+    print(f"Medium (1024~9216 px): {medium} ({medium/total_boxes*100:.1f}%)")
+    print(f"Large (>9216 px): {large} ({large/total_boxes*100:.1f}%)")
+
+    print("\n--- Per Class Average Area ---")
+    for cid, areas in class_area.items():
+        if len(areas) == 0:
+            continue
+        print(f"{YOLO_CLASSES[cid]:12s}  avg_area={np.mean(areas):8.1f} px   "
+              f"min={np.min(areas):7.1f}   max={np.max(areas):7.1f}   count={len(areas)}")
+
+
+def main():
+    for sp in ["train", "valid", "test"]:
+        analyze_split(sp)
+
+if __name__ == "__main__":
+    main()

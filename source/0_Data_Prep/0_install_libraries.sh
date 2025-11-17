@@ -21,7 +21,7 @@ echo "================ Installing core DL libraries ================"
 # --------------------------------------------------------
 # 0. Stable versions of numpy & opencv
 # --------------------------------------------------------
-pip install numpy==1.26.4
+pip install numpy==2.2.6
 pip install opencv-python==4.9.0.80
 pip install scikit-learn
 pip isntall pandas
@@ -65,9 +65,15 @@ pip install torchmetrics
 pip install torchmetrics[detection]
 
 # --------------------------------------------------------
-# 6. Kaggle dataset download (optional)
+# 6. Kaggle dataset download 
 # --------------------------------------------------------
 pip install kagglehub
+
+# --------------------------------------------------------
+# 6. Data Augmentation
+# -------------------------------------------------------
+pip install albumentations == 1.4.16
+
 
 
 echo "================ All libraries installed successfully! ================"
