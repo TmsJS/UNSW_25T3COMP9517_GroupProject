@@ -1,0 +1,202 @@
+import numpy as np
+from torchvision.ops import box_iou
+from tqdm import tqdm
+import os, random
+import json
+import torch
+import numpy as np
+from tqdm import tqdm
+from pycocotools.coco import COCO
+from pycocotools.cocoeval import COCOeval
+from torchvision.ops import box_iou
+import torchvision
+from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
+from torchvision.transforms import functional as F
+from torch.utils.data import DataLoader, Dataset
+from PIL import Image
+
+
+CLASS_NAMES = [
+    "Ants","Bees","Beetles","Caterpillars","Earthworms","Earwigs",
+    "Grasshoppers","Moths","Slugs","Snails","Wasps","Weevils"
+]
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+# 你训练时用的 backbone
+model = torchvision.models.detection.fasterrcnn_resnet50_fpn(weights=None)
+
+# 替换 head（你的类别数是 13）
+in_features = model.roi_heads.box_predictor.cls_score.in_features
+model.roi_heads.box_predictor = FastRCNNPredictor(in_features, 13)
+
+# 加载权重
+model.load_state_dict(torch.load(
+    "/home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/best_frcnn.pth",
+    map_location=device
+))
+
+model.to(device)
+model.eval()
+
+print("FRCNN model loaded successfully.")
+
+
+def collate_fn(batch):
+    return tuple(zip(*batch))
+
+class AgroPestRCNNDataset(Dataset):
+    """
+    Convert YOLO txt → FasterRCNN target format
+    Load COCO JSON to get correct image_id mapping for COCOeval
+    """
+    def __init__(self, root, split="train", subset_ratio=1.0, seed=9517):
+        self.img_dir = os.path.join(root, split, "images")
+        self.label_dir = os.path.join(root, split, "labels")
+
+        # ---- Sorted image list (VERY IMPORTANT) ----
+        self.imgs = sorted([f for f in os.listdir(self.img_dir) if f.endswith(".jpg")])
+
+        # ---- Apply subset BEFORE mapping ----
+        if 0 < subset_ratio < 1.0:
+            random.seed(seed)
+            n = int(len(self.imgs) * subset_ratio)
+            self.imgs = random.sample(self.imgs, n)
+            self.imgs = sorted(self.imgs)
+            print(f"[INFO] Using {n} images for split='{split}'")
+
+        # ---- Load COCO annotation to map file_name → image_id ----
+        ann_path = os.path.join(root, f"{split}.json")
+        coco = json.load(open(ann_path))
+
+        # Build mapping: filename → COCO image_id
+        self.id_map = {img["file_name"]: img["id"] for img in coco["images"]}
+
+    def __getitem__(self, idx):
+        img_name = self.imgs[idx]
+        img_path = os.path.join(self.img_dir, img_name)
+        label_path = os.path.join(self.label_dir, img_name.replace(".jpg", ".txt"))
+
+        # load image
+        img = Image.open(img_path).convert("RGB")
+        w, h = img.size
+
+        boxes = []
+        labels = []
+
+        # parse YOLO
+        if os.path.exists(label_path):
+            with open(label_path) as f:
+                for line in f:
+                    c, x, y, bw, bh = map(float, line.strip().split())
+
+                    xmin = (x - bw/2) * w
+                    ymin = (y - bh/2) * h
+                    xmax = (x + bw/2) * w
+                    ymax = (y + bh/2) * h
+
+                    xmin = max(0, xmin)
+                    ymin = max(0, ymin)
+                    xmax = min(w - 1, xmax)
+                    ymax = min(h - 1, ymax)
+
+                    if xmax <= xmin or ymax <= ymin:
+                        continue
+
+                    boxes.append([xmin, ymin, xmax, ymax])
+                    labels.append(int(c) + 1)
+
+        # empty target allowed for FasterRCNN
+        if len(boxes) == 0:
+            boxes = torch.zeros((0, 4), dtype=torch.float32)
+            labels = torch.zeros((0,), dtype=torch.int64)
+
+        boxes = torch.as_tensor(boxes, dtype=torch.float32)
+        labels = torch.as_tensor(labels, dtype=torch.int64)
+        area   = (boxes[:, 2] - boxes[:, 0]) * (boxes[:, 3] - boxes[:, 1])
+        iscrowd = torch.zeros((len(labels),), dtype=torch.int64)
+
+        # IMPORTANT: use COCO image_id instead of idx
+        coco_image_id = self.id_map[img_name]
+
+        target = {
+            "boxes": boxes,
+            "labels": labels,
+            "area": area,
+            "iscrowd": iscrowd,
+            "image_id": int(coco_image_id)
+        }
+
+        img = F.to_tensor(img)
+        return img, target
+
+    def __len__(self):
+        return len(self.imgs)
+
+val_ds = AgroPestRCNNDataset("datasets/raw", "valid")
+val_loader = DataLoader(val_ds, batch_size=4, shuffle=False, collate_fn=collate_fn)
+
+
+def evaluate_threshold(model, loader, device, threshold):
+    TP = FP = FN = 0
+
+    model.eval()
+    with torch.no_grad():
+        for imgs, targets in loader:
+            imgs = [img.to(device) for img in imgs]
+            preds = model(imgs)
+            preds = [{k: v.cpu() for k, v in p.items()} for p in preds]
+
+            for pred, gt in zip(preds, targets):
+
+                # --- apply threshold ---
+                keep = pred["scores"] >= threshold
+                boxes = pred["boxes"][keep]
+                labels = pred["labels"][keep]
+
+                gtb = gt["boxes"]
+                gtl = gt["labels"]
+
+                if len(gtb) == 0:
+                    FP += len(boxes)
+                    continue
+
+                if len(boxes) == 0:
+                    FN += len(gtb)
+                    continue
+
+                ious = box_iou(boxes, gtb)
+                max_iou, idx = ious.max(dim=1)
+
+                for i, iou in enumerate(max_iou):
+                    if iou > 0.5 and labels[i] == gtl[idx[i]]:
+                        TP += 1
+                    else:
+                        FP += 1
+
+                matched = len(set(idx[max_iou > 0.5].tolist()))
+                FN += len(gtb) - matched
+
+    precision = TP / (TP + FP + 1e-9)
+    recall = TP / (TP + FN + 1e-9)
+    f1 = 2 * precision * recall / (precision + recall + 1e-9)
+    return precision, recall, f1
+
+
+# --- search best threshold ---
+def find_best_threshold(model, loader, device):
+    thresholds = np.linspace(0.0, 0.95, 20)  # 20 points
+    best = (0,0,0,0)  # th, P, R, F1
+
+    for th in thresholds:
+        P, R, F1 = evaluate_threshold(model, loader, device, th)
+        print(f"th={th:.2f} | P={P:.3f}, R={R:.3f}, F1={F1:.3f}")
+
+        if F1 > best[3]:
+            best = (th, P, R, F1)
+
+    print("\nBest threshold:", best)
+    return best
+
+if __name__ == "__main__":
+    best_th = find_best_threshold(model, val_loader, device)

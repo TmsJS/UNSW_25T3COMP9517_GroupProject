@@ -371,10 +371,10 @@ if __name__ == "__main__":
     num_epochs=40,
     patience=5,       # 在4060的wsl2上可以用pytorch的dataloader，1个epoch大概是20分钟
                       # 5个就是100分钟了
-    batch_size=8,     # 3-8，看GPU能力, 8在4060上没问题，一个epoch大概20分钟
+    batch_size=6,     # 3-8，看GPU能力, 8在4060上没问题，一个epoch大概20分钟
     lr=0.005,
-    num_workers=12,    #ytorch的dataloader,一定要开启；此外，jupyter调用不了pytorch的dataloader
-                      #所以不要在jupyter上训练！！！！！
+    num_workers=6,    # pytorch的dataloader,一定要开启；
+                      # 此外，jupyter调用不了pytorch的dataloader所以不要在jupyter上训练！！！！！
     device=0,         # GPU using
     out_dir="/home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN"
                        #自行替换为模型结果要保存的数据目录

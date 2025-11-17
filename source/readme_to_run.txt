@@ -5,7 +5,7 @@ PLEASE REPLACE IT WITH YOUR PROJECT FILEPATH
 # (1) Execute 0_install_libraries.sh to install libraries
 /home/thomas/My_Programs/COMP9517_CV/source/0_Data_Prep/0_install_libraries.sh
 
-# (optioanl) Create a virtual enviroment for this project
+# Create & LOAD a virtual enviroment for this project
 source /home/thomas/My_Programs/COMP9517_CV/source/0_Data_Prep/env/bin/activate
 pip list
 
@@ -55,5 +55,5 @@ python3 /home/thomas/My_Programs/COMP9517_CV/source/1_Yolo_ViT/Yolo/1_train_Yolo
 # (2)Train Faster_RCNN = fasterrcnn_resnet50_fpn
 python3 /home/thomas/My_Programs/COMP9517_CV/source/2_FRCNN_EfficientNet/Faster_RCNN/1_train_faster_RCNN.py
 
-# (3)Train EfficientDet = tf_efficientdet_d2
+# (3)Train EfficientDet = tf_efficientdet_lite3
 python3 /home/thomas/My_Programs/COMP9517_CV/source/3_EfficientDet_ConvNext/EfficientDet/1_train_efficient_det.py

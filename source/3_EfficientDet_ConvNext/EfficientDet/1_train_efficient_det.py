@@ -1,21 +1,13 @@
-from effdet import get_efficientdet_config, EfficientDet, DetBenchTrain
+from effdet import  EfficientDet, DetBenchTrain
 from effdet.efficientdet import HeadNet
 from effdet import create_model, DetBenchTrain, DetBenchPredict
-
 import os, random, json, torch, torchvision
-from torchvision.models.detection import fasterrcnn_resnet50_fpn
 from torchvision.transforms import functional as F
 from torch.utils.data import DataLoader, Dataset
 from PIL import Image
 import numpy as np
 from tqdm import tqdm
 import platform
-import time
-
-import pycocotools
-import faster_coco_eval
-from torchmetrics.detection import MeanAveragePrecision
-
 from pycocotools.coco import COCO
 from pycocotools.cocoeval import COCOeval
 
@@ -260,7 +252,7 @@ def print_header(model, optimizer, scheduler, train_ds_len, val_ds_len, epochs, 
 # ============================================================
 
 def create_efficientdet(num_classes=NUM_CLASSES,
-                        model_name="tf_efficientdet_d4"):
+                        model_name="tf_efficientdet_lite3"):
     # effdet 官方接口
     net = create_model(
         model_name,
@@ -467,12 +459,12 @@ if __name__ == "__main__":
     train_efficientdet(
             root="/home/thomas/My_Programs/COMP9517_CV/datasets/raw",
             subset_ratio=1.0, 
-            num_epochs=50,
+            num_epochs=75,
             patience=10,
             batch_size=4,                 #不要开太大，4已经很大了，1个epoch大概25分钟
             lr=2e-4,                      # 建议 EffDet 用稍小 LR
             device="cuda",
-            num_workers=12,
+            num_workers=4,
             out_dir="/home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/EfficientDet",
             score_thresh_eval=0.001         # 评估时过滤低分框
         )
