@@ -1,0 +1,286 @@
+import os
+import json
+import torch
+import numpy as np
+from PIL import Image
+from tqdm import tqdm
+from torch.utils.data import Dataset, DataLoader
+
+from effdet import create_model, DetBenchPredict
+import albumentations as A
+from albumentations.pytorch import ToTensorV2
+from torchvision.ops import box_iou
+
+from pycocotools.coco import COCO
+from pycocotools.cocoeval import COCOeval
+
+
+# -------------------------------------------------------
+CLASS_NAMES = [
+    "Ants","Bees","Beetles","Caterpillars","Earthworms","Earwigs",
+    "Grasshoppers","Moths","Slugs","Snails","Wasps","Weevils"
+]
+NUM_CLASSES = len(CLASS_NAMES)
+IMG_SIZE = 640
+
+
+# -------------------------------------------------------
+class EffDetEvalDataset(Dataset):
+    def __init__(self, root, split="valid"):
+        self.img_dir = os.path.join(root, split, "images")
+        self.imgs = sorted([f for f in os.listdir(self.img_dir) if f.endswith(".jpg")])
+
+        ann = json.load(open(os.path.join(root, f"{split}.json")))
+        self.id_map = {img["file_name"]: img["id"] for img in ann["images"]}
+
+        self.transform = A.Compose([
+            A.Resize(IMG_SIZE, IMG_SIZE),
+            A.Normalize(mean=(0,0,0), std=(1,1,1), max_pixel_value=255),
+            ToTensorV2(),
+        ])
+
+    def __len__(self):
+        return len(self.imgs)
+
+    def __getitem__(self, idx):
+        img_name = self.imgs[idx]
+        img_path = os.path.join(self.img_dir, img_name)
+        img = np.array(Image.open(img_path).convert("RGB"))
+        h, w, _ = img.shape
+
+        t = self.transform(image=img)["image"]
+
+        return t, {
+            "image_id": self.id_map[img_name],
+            "orig_size": (h, w)
+        }
+
+
+def collate_fn(batch):
+    return tuple(zip(*batch))
+
+
+# -------------------------------------------------------
+def effdet_to_coco(pred_tensor, img_ids, score_thr=0.001):
+    results = []
+    B = pred_tensor.shape[0]
+
+    for i in range(B):
+        img_id = int(img_ids[i])
+        preds = pred_tensor[i]
+
+        for det in preds.tolist():
+            x1, y1, x2, y2, score, cls = det
+            if score < score_thr:
+                continue
+
+            results.append({
+                "image_id": img_id,
+                "category_id": int(cls) + 1,
+                "bbox": [x1, y1, (x2 - x1), (y2 - y1)],
+                "score": float(score)
+            })
+    return results
+
+
+# -------------------------------------------------------
+# overall and per-class Precision/Recall
+# -------------------------------------------------------
+def compute_precision_recall(all_results, coco_gt, score_thr=0.5, iou_thr=0.5):
+    preds_by_img = {}
+    for r in all_results:
+        preds_by_img.setdefault(r["image_id"], []).append(r)
+
+    # total P / R
+    TP = FP = FN = 0
+
+    # per-class stats
+    TP_c = {i: 0 for i in range(1, NUM_CLASSES+1)}
+    FP_c = {i: 0 for i in range(1, NUM_CLASSES+1)}
+    FN_c = {i: 0 for i in range(1, NUM_CLASSES+1)}
+
+    for img_info in coco_gt.dataset["images"]:
+        img_id = img_info["id"]
+        gt_anns = coco_gt.imgToAnns.get(img_id, [])
+
+        gt_boxes = []
+        gt_labels = []
+
+        for ann in gt_anns:
+            x, y, w, h = ann["bbox"]
+            gt_boxes.append([x, y, x+w, y+h])
+            gt_labels.append(int(ann["category_id"]))
+
+        if len(gt_boxes) == 0:
+            continue
+
+        gt_boxes = torch.tensor(gt_boxes)
+        gt_labels = torch.tensor(gt_labels)
+
+        preds = preds_by_img.get(img_id, [])
+        pr_boxes = []
+        pr_labels = []
+
+        for p in preds:
+            if p["score"] >= score_thr:
+                x, y, w, h = p["bbox"]
+                pr_boxes.append([x, y, x+w, y+h])
+                pr_labels.append(p["category_id"])
+
+        if len(pr_boxes) == 0:
+            FN += len(gt_boxes)
+            for gl in gt_labels:
+                FN_c[gl.item()] += 1
+            continue
+
+        pr_boxes = torch.tensor(pr_boxes)
+        pr_labels = torch.tensor(pr_labels)
+
+        ious = box_iou(pr_boxes, gt_boxes)
+        max_iou, idx = ious.max(dim=1)
+
+        matched_gt = set()
+
+        for i, iou in enumerate(max_iou):
+            pred_class = pr_labels[i].item()
+            gt_class = gt_labels[idx[i]].item()
+
+            if iou >= iou_thr and pred_class == gt_class:
+                TP += 1
+                TP_c[pred_class] += 1
+                matched_gt.add(idx[i].item())
+            else:
+                FP += 1
+                FP_c[pred_class] += 1
+
+        for i, gl in enumerate(gt_labels):
+            if i not in matched_gt:
+                FN += 1
+                FN_c[gl.item()] += 1
+
+    # overall P/R
+    P = TP / (TP + FP + 1e-9)
+    R = TP / (TP + FN + 1e-9)
+
+    # per-class P/R
+    P_class = {}
+    R_class = {}
+
+    for c in range(1, NUM_CLASSES+1):
+        P_class[c] = TP_c[c] / (TP_c[c] + FP_c[c] + 1e-9)
+        R_class[c] = TP_c[c] / (TP_c[c] + FN_c[c] + 1e-9)
+
+    return P, R, P_class, R_class
+
+
+# -------------------------------------------------------
+def extract_per_class_ap(evaluator, coco_gt):
+    precisions = evaluator.eval["precision"]  # [T, R, K, A, M]
+
+    # AP50 = IoU index 0
+    ap50 = precisions[0, :, :, 0, 2].mean(axis=0)
+
+    ap50_95 = precisions[:, :, :, 0, 2].mean(axis=(0,1))
+
+    # images and instances
+    cls_img = {i: set() for i in range(1, NUM_CLASSES+1)}
+    cls_inst = {i: 0 for i in range(1, NUM_CLASSES+1)}
+
+    for ann in coco_gt.dataset["annotations"]:
+        cid = ann["category_id"]
+        cls_img[cid].add(ann["image_id"])
+        cls_inst[cid] += 1
+
+    return cls_img, cls_inst, ap50, ap50_95
+
+
+# -------------------------------------------------------
+def evaluate_efficientdet(weight_path, root, split="valid", save_dir="EffDet_Eval"):
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    model = create_model("tf_efficientdet_d2", pretrained=False,
+                         num_classes=NUM_CLASSES, image_size=(IMG_SIZE, IMG_SIZE))
+    model = DetBenchPredict(model)
+
+    ckpt = torch.load(weight_path, map_location="cpu")
+    model.load_state_dict(ckpt)
+    model.to(device).eval()
+
+    ds = EffDetEvalDataset(root, split)
+    loader = DataLoader(ds, batch_size=4, shuffle=False, collate_fn=collate_fn)
+
+    # ---------------- inference -----------------
+    all_results = []
+    with torch.no_grad():
+        for imgs, targets in tqdm(loader, desc="Running EfficientDet inference"):
+            imgs_gpu = torch.stack([i.to(device) for i in imgs])
+
+            B = imgs_gpu.shape[0]
+            img_scales = torch.ones((B,), device=device)
+            img_sizes = torch.tensor([[IMG_SIZE, IMG_SIZE]] * B).float().to(device)
+
+            preds = model(imgs_gpu, img_info={"img_scale": img_scales, "img_size": img_sizes})
+            preds = preds.cpu()
+
+            img_ids = [int(t["image_id"]) for t in targets]
+            all_results.extend(effdet_to_coco(preds, img_ids))
+
+    os.makedirs(save_dir, exist_ok=True)
+    dt_json = os.path.join(save_dir, "pred.json")
+    json.dump(all_results, open(dt_json, "w"), indent=2)
+
+    # ---------------- coco eval -----------------
+    gt_json = os.path.join(root, f"{split}.json")
+    coco_gt = COCO(gt_json)
+    coco_dt = coco_gt.loadRes(dt_json)
+
+    evaluator = COCOeval(coco_gt, coco_dt, "bbox")
+    evaluator.evaluate()
+    evaluator.accumulate()
+    evaluator.summarize()
+
+    mAP50_95 = evaluator.stats[0]
+    mAP50 = evaluator.stats[1]
+
+    # per-class AP / instance count
+    cls_img, cls_inst, ap50, ap50_95 = extract_per_class_ap(evaluator, coco_gt)
+
+    # Precision/Recall (overall + per-class)
+    overall_P, overall_R, P_cls, R_cls = compute_precision_recall(all_results, coco_gt)
+
+    # ---------------- print table ----------------
+    print("\n================== CLASS-WISE RESULTS ==================")
+    print(f"{'Class':<15}{'Images':>8}{'Instances':>12}{'P':>10}{'R':>10}{'AP50':>10}{'AP50-95':>12}")
+    print("-"*70)
+
+    total_instances = sum(cls_inst.values())
+    total_images = len(coco_gt.getImgIds())
+
+    # ALL row
+    print(f"{'all':<15}{total_images:>8}{total_instances:>12}"
+          f"{overall_P:>10.3f}{overall_R:>10.3f}{mAP50:>10.3f}{mAP50_95:>12.3f}")
+
+    # per-class rows
+    for cid, name in enumerate(CLASS_NAMES, start=1):
+        img_c = len(cls_img[cid])
+        inst_c = cls_inst[cid]
+        print(f"{name:<15}{img_c:>8}{inst_c:>12}"
+              f"{P_cls[cid]:>10.3f}{R_cls[cid]:>10.3f}{ap50[cid-1]:>10.3f}{ap50_95[cid-1]:>12.3f}")
+
+    print("\nEffDet Evaluation Completed!")
+    print(f"mAP@0.5:       {mAP50:.4f}")
+    print(f"mAP@0.5:0.95:  {mAP50_95:.4f}")
+    print(f"Precision:     {overall_P:.4f}")
+    print(f"Recall:        {overall_R:.4f}")
+
+    return overall_P, overall_R, mAP50, mAP50_95
+
+
+# -------------------------------------------------------
+if __name__ == "__main__":
+    evaluate_efficientdet(
+        weight_path="/home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/EfficientDet/best_efficientdet.pth",
+        root="/home/thomas/My_Programs/COMP9517_CV/datasets/raw",
+        split="valid",
+        save_dir="/home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/EfficientDet/EffDet_Eval"
+    )

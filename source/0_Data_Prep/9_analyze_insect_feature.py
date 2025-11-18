@@ -1,0 +1,120 @@
+import os
+import cv2
+import numpy as np
+from tqdm import tqdm
+import pandas as pd
+from skimage.feature import graycomatrix, graycoprops
+
+IMG_SIZE = 640
+RESIZE_SIZE = 32   # ensure stable reshape
+
+CLASS_NAMES = [
+    "Ants","Bees","Beetles","Caterpillars","Earthworms","Earwigs",
+    "Grasshoppers","Moths","Slugs","Snails","Wasps","Weevils"
+]
+
+label_root = "/home/thomas/My_Programs/COMP9517_CV/datasets/raw/train/labels"
+image_root = "/home/thomas/My_Programs/COMP9517_CV/datasets/raw/train/images"
+
+# Store statistics per class
+stats = {cls: {"color_var": [], "glcm_contrast": [], "sat_mean": [], "val_mean": []}
+         for cls in CLASS_NAMES}
+
+def safe_crop(img, x, y, w, h):
+    H, W = img.shape[:2]
+    x1 = max(int((x - w/2) * W), 0)
+    y1 = max(int((y - h/2) * H), 0)
+    x2 = min(int((x + w/2) * W), W)
+    y2 = min(int((y + h/2) * H), H)
+    return img[y1:y2, x1:x2]
+
+print("Extracting features (texture/color) for all GT boxes...")
+
+for f in tqdm(os.listdir(label_root)):
+    if not f.endswith(".txt"):
+        continue
+
+    img_path = os.path.join(image_root, f.replace(".txt", ".jpg"))
+    img = cv2.imread(img_path)
+
+    if img is None:
+        continue
+
+    for line in open(os.path.join(label_root, f)):
+        c, x, y, w, h = map(float, line.split())
+        cls = CLASS_NAMES[int(c)]
+
+        crop = safe_crop(img, x, y, w, h)
+        if crop is None or crop.size == 0:
+            continue
+
+        # --- ensure RGB ---
+        if len(crop.shape) == 2:
+            crop = cv2.cvtColor(crop, cv2.COLOR_GRAY2RGB)
+
+        # --- auto resize to stabilize feature extraction ---
+        crop = cv2.resize(crop, (RESIZE_SIZE, RESIZE_SIZE))
+
+        # -------------------------------------------------
+        # 1. Color variance (overall texture contrast)
+        # -------------------------------------------------
+        colvar = np.var(crop.reshape(-1, 3))
+        stats[cls]["color_var"].append(colvar)
+
+        # -------------------------------------------------
+        # 2. GLCM contrast (texture roughness)
+        # -------------------------------------------------
+        gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+        glcm = graycomatrix(gray, distances=[1], angles=[0], symmetric=True, normed=True)
+        contrast = graycoprops(glcm, 'contrast')[0, 0]
+        stats[cls]["glcm_contrast"].append(contrast)
+
+        # -------------------------------------------------
+        # 3. HSV saturation + brightness
+        # -------------------------------------------------
+        hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+        stats[cls]["sat_mean"].append(hsv[:, :, 1].mean())
+        stats[cls]["val_mean"].append(hsv[:, :, 2].mean())
+
+# ---------------------------------------------------------
+# Save results
+# ---------------------------------------------------------
+print("\nAggregating class statistics...")
+
+data = []
+for cls in CLASS_NAMES:
+    if len(stats[cls]["color_var"]) == 0:
+        continue
+
+    data.append([
+        cls,
+        np.mean(stats[cls]["color_var"]),
+        np.mean(stats[cls]["glcm_contrast"]),
+        np.mean(stats[cls]["sat_mean"]),
+        np.mean(stats[cls]["val_mean"])
+    ])
+
+df = pd.DataFrame(data, columns=[
+    "Class", "ColorVariance", "GLCM_Contrast",
+    "MeanSaturation", "MeanBrightness"
+])
+
+csv_path = "/home/thomas/My_Programs/COMP9517_CV/source/0_Data_Prep/insect_feature_stats.csv"
+df.to_csv(csv_path, index=False)
+
+print(f"\nSaved detailed stats to: {csv_path}\n")
+
+# ---------------------------------------------------------
+# Print rankings (very useful for debugging detectors)
+# ---------------------------------------------------------
+print("===== Texture Strength (GLCM contrast) Ranking =====")
+print(df.sort_values("GLCM_Contrast", ascending=False).to_string(index=False))
+
+print("\n===== Color Variance Ranking =====")
+print(df.sort_values("ColorVariance", ascending=False).to_string(index=False))
+
+print("\n===== Saturation Ranking =====")
+print(df.sort_values("MeanSaturation", ascending=False).to_string(index=False))
+
+print("\n===== Brightness Ranking =====")
+print(df.sort_values("MeanBrightness", ascending=False).to_string(index=False))

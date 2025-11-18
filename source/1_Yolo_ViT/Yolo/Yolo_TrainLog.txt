@@ -1,0 +1,563 @@
+
+Skip to Main
+(2)m1_Yolo+ViT
+Last Checkpoint: 7 hours ago
+[Python 3 (ipykernel)]
+Detector1: Yolo11n
+1. Train Yolo11n
+import os
+import shutil
+import json
+from ultralytics import YOLO
+#check yolo version
+!yolo version
+
+8.3.227
+
+# If Macbook, you can use apple MPS（Metal Performance Shaders）to accelerate training
+#device = "mps" if torch.backends.mps.is_available() else "cpu"
+#print("Using device:", device)
+
+# If Windows, PLEASE do not execute this cell 
+# and in Yolo model.train(device="mps"（Mac）,--> device=0（Windows Cuda）,)
+
+Using device: mps
+
+# Check your torch version + GPU/Cuda version
+import torch
+print("Torch version:", torch.__version__)
+print("CUDA version:", torch.version.cuda)
+print("GPU available:", torch.cuda.is_available())
+if torch.cuda.is_available():
+    print("GPU name:", torch.cuda.get_device_name(0))
+
+Torch version: 2.2.2+cu118
+CUDA version: 11.8
+GPU available: True
+GPU name: NVIDIA GeForce RTX 4060 Laptop GPU
+
+# 创建结果权重保存路径
+# 后续模型训练完会把最新的权重（例如 best.pt、last.pt）保存到这里。
+os.makedirs("Yolo_configs/weights", exist_ok=True)
+
+# 初始化模型（使用本地权重文件yolo11n.pt，目标设置为detect）
+model = YOLO("Yolo_configs/yolo11n.pt", task="detect")
+# 开始训练
+# 如果在你的机器上多次执行这个单元格进行训练，则会产生多个yolo11n_agropest_offline/
+# yolo11n_agropest_offline1/yolo11n_agropest_offline2....
+# 确定哪次训练结果是你训练到一半没做完放弃的，哪次训练结果是你完整训练完的
+# 用训练好的那个训练结果对应的文件夹，并删除之前没训练完的结果文件夹
+model.train(
+    data="datasets/raw/data.yaml",   # 数据配置文件
+    epochs=100,                       # 训练100个epoch
+    imgsz=640,                       # 调低分辨率至(640*640)提速
+    batch=16,                    # 自动批大小
+    project="outputs/2.Detector/Yolo", # 指定yolo训练结果的保存位置为
+    name="yolo11n_agropest_offline",  # "./outputs/2.Detector/Yolo/yolo11n_agropest_offline"
+    pretrained=False,                # 不联网加载
+    plots=True,                     # 不画图
+    val=True,
+    amp=False,                   
+    device=0,                        # 使用GPU
+    #device="mps",                    # Macbook 使用MPS
+    workers=8,                       # Dataloader线程
+    #save_period=5,                   # 每5个epoch保存一次
+    patience=20,                     # 若20个epoch无提升则提前停止
+    mosaic=1.0, copy_paste=0.2, mixup=0.1, cls=0.7,#用于改善数据不均衡的参数
+)
+
+Ultralytics 8.3.227  Python-3.12.4 torch-2.5.1+cu121 CUDA:0 (NVIDIA GeForce RTX 4060 Laptop GPU, 8188MiB)
+engine\trainer: agnostic_nms=False, amp=False, augment=False, auto_augment=randaugment, batch=16, bgr=0.0, box=7.5, cache=False, cfg=None, classes=None, close_mosaic=10, cls=0.7, compile=False, conf=None, copy_paste=0.2, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=datasets/raw/data.yaml, degrees=0.0, deterministic=True, device=0, dfl=1.5, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=100, erasing=0.4, exist_ok=False, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, half=False, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, int8=False, iou=0.7, keras=False, kobj=1.0, line_width=None, lr0=0.01, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.1, mode=train, model=Yolo_configs/yolo11n.pt, momentum=0.937, mosaic=1.0, multi_scale=False, name=yolo11n_agropest_offline3, nbs=64, nms=False, opset=None, optimize=False, optimizer=auto, overlap_mask=True, patience=20, perspective=0.0, plots=True, pose=12.0, pretrained=False, profile=False, project=outputs/2.Detector/Yolo, rect=False, resume=False, retina_masks=False, save=True, save_conf=False, save_crop=False, save_dir=C:\Users\Thomas Shaw\Programs\COMP9517\outputs\2.Detector\Yolo\yolo11n_agropest_offline3, save_frames=False, save_json=False, save_period=5, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, time=None, tracker=botsort.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=8, workspace=None
+Overriding model.yaml nc=80 with nc=12
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1       464  ultralytics.nn.modules.conv.Conv             [3, 16, 3, 2]                 
+  1                  -1  1      4672  ultralytics.nn.modules.conv.Conv             [16, 32, 3, 2]                
+  2                  -1  1      6640  ultralytics.nn.modules.block.C3k2            [32, 64, 1, False, 0.25]      
+  3                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+  4                  -1  1     26080  ultralytics.nn.modules.block.C3k2            [64, 128, 1, False, 0.25]     
+  5                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+  6                  -1  1     87040  ultralytics.nn.modules.block.C3k2            [128, 128, 1, True]           
+  7                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]              
+  8                  -1  1    346112  ultralytics.nn.modules.block.C3k2            [256, 256, 1, True]           
+  9                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]                 
+ 10                  -1  1    249728  ultralytics.nn.modules.block.C2PSA           [256, 256, 1]                 
+ 11                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 12             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 13                  -1  1    111296  ultralytics.nn.modules.block.C3k2            [384, 128, 1, False]          
+ 14                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 15             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 16                  -1  1     32096  ultralytics.nn.modules.block.C3k2            [256, 64, 1, False]           
+ 17                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+ 18            [-1, 13]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 19                  -1  1     86720  ultralytics.nn.modules.block.C3k2            [192, 128, 1, False]          
+ 20                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+ 21            [-1, 10]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 22                  -1  1    378880  ultralytics.nn.modules.block.C3k2            [384, 256, 1, True]           
+ 23        [16, 19, 22]  1    433012  ultralytics.nn.modules.head.Detect           [12, [64, 128, 256]]          
+YOLO11n summary: 181 layers, 2,592,180 parameters, 2,592,164 gradients, 6.5 GFLOPs
+
+Transferred 448/499 items from pretrained weights
+Freezing layer 'model.23.dfl.conv.weight'
+train: Fast image access  (ping: 0.10.0 ms, read: 513.0175.9 MB/s, size: 47.0 KB)
+train: Scanning C:\Users\Thomas Shaw\Programs\COMP9517\datasets\raw\train\labels.cache... 11502 images, 3 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 11502/11502  0.0s
+val: Fast image access  (ping: 0.20.0 ms, read: 113.324.6 MB/s, size: 34.1 KB)
+val: Scanning C:\Users\Thomas Shaw\Programs\COMP9517\datasets\raw\valid\labels.cache... 1095 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 1095/1095  0.0s
+Plotting labels to C:\Users\Thomas Shaw\Programs\COMP9517\outputs\2.Detector\Yolo\yolo11n_agropest_offline3\labels.jpg... 
+optimizer: 'optimizer=auto' found, ignoring 'lr0=0.01' and 'momentum=0.937' and determining best 'optimizer', 'lr0' and 'momentum' automatically... 
+optimizer: SGD(lr=0.01, momentum=0.9) with parameter groups 81 weight(decay=0.0), 88 weight(decay=0.0005), 87 bias(decay=0.0)
+Image sizes 640 train, 640 val
+Using 8 dataloader workers
+Logging results to C:\Users\Thomas Shaw\Programs\COMP9517\outputs\2.Detector\Yolo\yolo11n_agropest_offline3
+Starting training for 100 epochs...
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      1/100      4.64G      1.539      5.148      1.892         35        640: 100% ━━━━━━━━━━━━ 719/719 5.1it/s 2:21<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 4.9it/s 7.1s0.2s
+                   all       1095       1341      0.327      0.374      0.346      0.166
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      2/100      4.21G      1.553      4.075      1.869         42        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:19<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.1it/s 6.8s0.2s
+                   all       1095       1341      0.446      0.391      0.386      0.192
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      3/100      4.15G      1.607      3.937      1.921         45        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:18<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.2it/s 6.8s0.2s
+                   all       1095       1341      0.184      0.272      0.156     0.0615
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      4/100      4.18G      1.654      3.851      1.971         44        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:15<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.5s0.2s
+                   all       1095       1341      0.358      0.336      0.298       0.14
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      5/100      4.15G      1.609      3.566      1.924         56        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:15<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.6s0.2s
+                   all       1095       1341      0.613      0.435      0.472      0.248
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      6/100      4.21G      1.578      3.371      1.886         36        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:17<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.7s0.2s
+                   all       1095       1341      0.561      0.479       0.49      0.263
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      7/100      4.14G      1.566      3.219      1.873         51        640: 100% ━━━━━━━━━━━━ 719/719 5.4it/s 2:13<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.1it/s 6.8s0.2s
+                   all       1095       1341       0.61      0.459      0.497      0.259
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      8/100      4.15G      1.527      3.099      1.842         33        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:17<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.5s0.2s
+                   all       1095       1341      0.681      0.534      0.582      0.316
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+      9/100      4.19G      1.525      2.956      1.828         38        640: 100% ━━━━━━━━━━━━ 719/719 5.4it/s 2:13<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.5it/s 6.4s0.2s
+                   all       1095       1341      0.684      0.569      0.604       0.33
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     10/100      4.14G      1.506      2.901      1.814         37        640: 100% ━━━━━━━━━━━━ 719/719 5.4it/s 2:14<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.5s0.2s
+                   all       1095       1341       0.68      0.568      0.615      0.341
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     11/100      4.19G      1.499       2.81      1.804         37        640: 100% ━━━━━━━━━━━━ 719/719 5.4it/s 2:13<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.5it/s 6.4s0.2s
+                   all       1095       1341      0.697      0.582      0.613      0.346
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     12/100      4.19G      1.473      2.774      1.793         47        640: 100% ━━━━━━━━━━━━ 719/719 5.4it/s 2:14<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.5s0.2s
+                   all       1095       1341      0.684      0.619      0.646      0.356
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     13/100      4.15G      1.471      2.729      1.784         49        640: 100% ━━━━━━━━━━━━ 719/719 5.4it/s 2:13<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.5s0.2s
+                   all       1095       1341      0.709      0.614       0.66      0.373
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     14/100      4.21G      1.455      2.653      1.772         57        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:16<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.1it/s 6.9s0.2s
+                   all       1095       1341      0.704      0.603      0.643      0.365
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     15/100      4.17G       1.45      2.633      1.775         60        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:16<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.5it/s 6.3s0.2s
+                   all       1095       1341      0.737      0.634      0.667      0.377
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     16/100      4.19G      1.444      2.573      1.757         46        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:16<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.6s0.2s
+                   all       1095       1341      0.737      0.638      0.679      0.383
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     17/100      4.15G      1.433      2.528      1.749         39        640: 100% ━━━━━━━━━━━━ 719/719 5.4it/s 2:13<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.2it/s 6.7s0.2s
+                   all       1095       1341      0.766      0.648        0.7      0.401
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     18/100      4.14G      1.427      2.474      1.743         52        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:15<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.1it/s 6.9s0.2s
+                   all       1095       1341      0.741      0.653      0.695      0.397
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     19/100      4.17G      1.411      2.454      1.732         68        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:16<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.4s0.2s
+                   all       1095       1341      0.763      0.649      0.694      0.401
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     20/100      4.15G      1.418      2.421      1.736         34        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:18<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.2it/s 6.7s0.2s
+                   all       1095       1341      0.739      0.665      0.698      0.405
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     21/100       4.1G      1.415      2.379      1.727         60        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:15<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.1it/s 6.9s0.2s
+                   all       1095       1341      0.803      0.641      0.719       0.41
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     22/100      4.15G      1.402      2.365      1.724         35        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:19<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.1it/s 6.9s0.2s
+                   all       1095       1341      0.804      0.663      0.731      0.419
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     23/100      4.14G      1.386      2.288      1.704         44        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:18<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.0it/s 7.0s0.2s
+                   all       1095       1341      0.791      0.679      0.722      0.418
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     24/100      4.15G      1.378      2.284      1.699         41        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:15<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.5s0.2s
+                   all       1095       1341      0.802       0.67      0.736       0.43
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     25/100      4.19G      1.379      2.269        1.7         51        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:17<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.2it/s 6.7s0.2s
+                   all       1095       1341      0.787      0.672      0.733       0.43
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     26/100      4.14G      1.384       2.24      1.696         40        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:15<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.2it/s 6.7s0.2s
+                   all       1095       1341      0.836      0.679      0.747      0.437
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     27/100      4.17G      1.377      2.231      1.691         47        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:17<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.2it/s 6.7s0.2s
+                   all       1095       1341      0.815      0.676      0.747      0.427
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     28/100      4.18G      1.365      2.183      1.684         35        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:16<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.7s0.2s
+                   all       1095       1341      0.808      0.712      0.757      0.446
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     29/100      4.18G      1.366      2.145      1.678         43        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:16<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.7s0.2s
+                   all       1095       1341      0.785      0.704      0.744      0.438
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     30/100      4.14G      1.356      2.175      1.674         48        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:17<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.0it/s 7.0s0.2s
+                   all       1095       1341      0.825      0.704       0.76      0.451
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     31/100      4.15G      1.354      2.123      1.673         60        640: 100% ━━━━━━━━━━━━ 719/719 5.1it/s 2:20<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.0it/s 6.9s0.2s
+                   all       1095       1341       0.83      0.699      0.761       0.45
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     32/100      4.18G       1.35      2.104      1.669         65        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:19<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.6s0.2s
+                   all       1095       1341      0.813      0.709       0.76      0.445
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     33/100       4.2G      1.353      2.099      1.668         53        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:15<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.5it/s 6.4s0.2s
+                   all       1095       1341      0.816      0.698      0.762      0.454
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     34/100      4.18G      1.341      2.078      1.664         39        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:15<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.5it/s 6.4s0.2s
+                   all       1095       1341      0.815      0.722      0.768      0.459
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     35/100      4.17G      1.329      2.046       1.65         44        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:17<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.5s0.2s
+                   all       1095       1341      0.809      0.725       0.77      0.458
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     36/100       4.2G       1.33      2.021       1.65         48        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:17<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.1it/s 6.8s0.2s
+                   all       1095       1341      0.817      0.713      0.765      0.461
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     37/100      4.18G      1.325      1.991      1.648         46        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:17<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.6s0.2s
+                   all       1095       1341      0.812      0.739      0.782      0.466
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     38/100      4.21G      1.325      2.002      1.643         42        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:16<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.6s0.2s
+                   all       1095       1341      0.802      0.722      0.771      0.469
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     39/100      4.15G      1.315      2.008      1.637         44        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:17<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.5it/s 6.4s0.2s
+                   all       1095       1341      0.835      0.719      0.775      0.465
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     40/100      4.15G      1.312      1.961      1.632         33        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:19<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.6s0.2s
+                   all       1095       1341      0.855      0.724      0.787      0.469
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     41/100      4.15G      1.309      1.954      1.637         45        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:17<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.1it/s 6.8s0.2s
+                   all       1095       1341      0.831      0.728      0.783      0.464
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     42/100      4.17G      1.305      1.917      1.628         43        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:18<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.2it/s 6.7s0.2s
+                   all       1095       1341      0.848      0.732      0.785      0.472
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     43/100      4.18G      1.299      1.943      1.627         41        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:19<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.2it/s 6.7s0.2s
+                   all       1095       1341      0.836      0.732      0.787      0.471
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     44/100      4.15G      1.297      1.911      1.621         41        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:18<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.2it/s 6.7s0.2s
+                   all       1095       1341      0.811      0.747      0.786      0.473
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     45/100       4.2G      1.285      1.874      1.615         50        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:18<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.1it/s 6.8s0.2s
+                   all       1095       1341      0.835      0.726      0.778      0.472
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     46/100      4.17G      1.295      1.894      1.622         55        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:18<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.2it/s 6.7s0.2s
+                   all       1095       1341      0.816      0.735      0.779      0.468
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     47/100      4.18G      1.285      1.865      1.615         45        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:18<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.5s0.2s
+                   all       1095       1341      0.856      0.723      0.789      0.471
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     48/100      4.18G      1.287      1.841      1.608         48        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:19<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.6s0.2s
+                   all       1095       1341      0.843      0.733      0.784      0.473
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     49/100      4.15G      1.272      1.823      1.604         36        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:19<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.6s0.2s
+                   all       1095       1341      0.847       0.72      0.783      0.471
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     50/100       4.2G      1.285      1.834      1.609         33        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:18<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.6s0.2s
+                   all       1095       1341      0.838      0.737      0.788      0.473
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     51/100      4.15G      1.263      1.799      1.593         46        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:17<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.2it/s 6.7s0.2s
+                   all       1095       1341      0.858      0.733      0.787      0.481
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     52/100      4.18G      1.251      1.781      1.587         42        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:18<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.0it/s 6.9s0.2s
+                   all       1095       1341      0.842      0.739      0.789      0.482
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     53/100      4.15G      1.264      1.777       1.59         35        640: 100% ━━━━━━━━━━━━ 719/719 5.1it/s 2:20<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.2it/s 6.7s0.2s
+                   all       1095       1341      0.844      0.737      0.795      0.481
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     54/100      4.21G      1.258      1.773      1.582         43        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:16<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.0it/s 7.0s0.2s
+                   all       1095       1341      0.856      0.732      0.794      0.483
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     55/100      4.15G      1.246      1.745      1.582         41        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:18<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.7s0.2s
+                   all       1095       1341      0.832      0.744        0.8      0.484
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     56/100      4.18G      1.255       1.74      1.584         44        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:18<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.2it/s 6.7s0.2s
+                   all       1095       1341      0.835      0.749      0.797      0.484
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     57/100      4.18G      1.243      1.728      1.578         28        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:19<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.1it/s 6.8s0.2s
+                   all       1095       1341      0.834      0.757      0.798      0.485
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     58/100       4.2G       1.24      1.723       1.57         33        640: 100% ━━━━━━━━━━━━ 719/719 5.1it/s 2:20<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.4s0.2s
+                   all       1095       1341      0.837      0.746      0.794      0.481
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     59/100      4.17G       1.23      1.695      1.567         50        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:18<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.0it/s 7.0s0.2s
+                   all       1095       1341      0.838      0.744      0.791      0.482
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     60/100      4.18G      1.236      1.707      1.571         54        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:17<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.1it/s 6.9s0.2s
+                   all       1095       1341       0.85      0.731      0.793      0.482
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     61/100      4.18G      1.232      1.676      1.565         42        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:16<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.6s0.2s
+                   all       1095       1341      0.851       0.74      0.792       0.48
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     62/100      4.21G      1.215      1.656      1.555         47        640: 100% ━━━━━━━━━━━━ 719/719 5.2it/s 2:19<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.4s0.2s
+                   all       1095       1341      0.857      0.733      0.789      0.481
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     63/100      4.17G      1.216      1.654       1.55         39        640: 100% ━━━━━━━━━━━━ 719/719 5.4it/s 2:14<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.5it/s 6.4s0.2s
+                   all       1095       1341      0.854      0.735      0.791       0.48
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     64/100      4.18G      1.218      1.659      1.555         43        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:15<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.0it/s 7.0s0.2s
+                   all       1095       1341      0.862      0.734      0.792       0.48
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     65/100      4.15G      1.207      1.646      1.546         39        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:16<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.5s0.2s
+                   all       1095       1341      0.871      0.725      0.792       0.48
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     66/100      4.18G      1.216      1.644      1.548         38        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:15<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.5s0.2s
+                   all       1095       1341      0.864      0.725       0.79       0.48
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     67/100       4.2G      1.203      1.622      1.541         40        640: 100% ━━━━━━━━━━━━ 719/719 5.4it/s 2:13<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.1it/s 6.9s0.2s
+                   all       1095       1341       0.86      0.732      0.792      0.481
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     68/100      4.19G      1.204      1.605      1.539         39        640: 100% ━━━━━━━━━━━━ 719/719 5.3it/s 2:15<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.5s0.2s
+                   all       1095       1341      0.838      0.746      0.791      0.484
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     69/100      4.18G      1.192      1.582      1.535         44        640: 100% ━━━━━━━━━━━━ 719/719 5.5it/s 2:11<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.5it/s 6.3s0.2s
+                   all       1095       1341      0.839      0.746      0.792      0.485
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     70/100      4.15G       1.19      1.583       1.53         39        640: 100% ━━━━━━━━━━━━ 719/719 5.5it/s 2:11<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.6it/s 6.3s0.2s
+                   all       1095       1341      0.864      0.735      0.794      0.484
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     71/100      4.17G      1.184      1.563      1.522         65        640: 100% ━━━━━━━━━━━━ 719/719 5.4it/s 2:12<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.5s0.2s
+                   all       1095       1341      0.853       0.74      0.791      0.483
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     72/100      4.15G      1.178      1.561      1.524         37        640: 100% ━━━━━━━━━━━━ 719/719 5.4it/s 2:14<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.4it/s 6.5s0.2s
+                   all       1095       1341      0.844      0.745      0.791      0.482
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     73/100      4.15G      1.178       1.55      1.522         42        640: 100% ━━━━━━━━━━━━ 719/719 5.4it/s 2:13<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 4.6it/s 7.6s0.2s
+                   all       1095       1341      0.853      0.742      0.791      0.479
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     74/100      4.15G      1.177      1.547      1.521         45        640: 100% ━━━━━━━━━━━━ 719/719 5.5it/s 2:10<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.3it/s 6.5s0.2s
+                   all       1095       1341      0.846      0.752      0.791       0.48
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     75/100      4.15G      1.164      1.524      1.512         45        640: 100% ━━━━━━━━━━━━ 719/719 5.5it/s 2:10<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.7it/s 6.2s0.2s
+                   all       1095       1341      0.847      0.748      0.791      0.481
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     76/100      4.15G      1.158      1.515      1.504         52        640: 100% ━━━━━━━━━━━━ 719/719 5.6it/s 2:10<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.6it/s 6.2s0.2s
+                   all       1095       1341      0.846      0.748      0.789      0.483
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     77/100      4.18G      1.158      1.509      1.505         62        640: 100% ━━━━━━━━━━━━ 719/719 5.6it/s 2:09<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.6it/s 6.2s0.2s
+                   all       1095       1341      0.875      0.729      0.789      0.483
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     78/100      4.14G      1.144      1.498      1.498         49        640: 100% ━━━━━━━━━━━━ 719/719 5.5it/s 2:11<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.6it/s 6.3s0.2s
+                   all       1095       1341      0.867      0.729      0.789      0.484
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     79/100      4.15G      1.151      1.498      1.501         35        640: 100% ━━━━━━━━━━━━ 719/719 5.5it/s 2:10<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.6it/s 6.2s0.2s
+                   all       1095       1341      0.866      0.729      0.789      0.483
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     80/100      4.21G      1.145      1.482      1.493         39        640: 100% ━━━━━━━━━━━━ 719/719 5.6it/s 2:09<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.6it/s 6.2s0.2s
+                   all       1095       1341      0.872      0.727      0.789      0.483
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     81/100      4.18G      1.137      1.481      1.491         43        640: 100% ━━━━━━━━━━━━ 719/719 5.6it/s 2:09<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.6it/s 6.2s0.2s
+                   all       1095       1341      0.872      0.728       0.79      0.482
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     82/100      4.19G      1.137      1.453      1.485         42        640: 100% ━━━━━━━━━━━━ 719/719 5.5it/s 2:10<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.8it/s 6.0s0.2s
+                   all       1095       1341      0.836      0.747      0.789      0.482
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     83/100       4.2G      1.124      1.438      1.479         40        640: 100% ━━━━━━━━━━━━ 719/719 5.5it/s 2:10<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.7it/s 6.2s0.2s
+                   all       1095       1341       0.84      0.747      0.789      0.482
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     84/100      4.18G      1.123      1.444      1.479         43        640: 100% ━━━━━━━━━━━━ 719/719 5.6it/s 2:09<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.7it/s 6.2s0.2s
+                   all       1095       1341      0.837      0.751       0.79      0.482
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     85/100      4.18G      1.117      1.427      1.474         34        640: 100% ━━━━━━━━━━━━ 719/719 5.6it/s 2:09<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.7it/s 6.2s0.2s
+                   all       1095       1341      0.841      0.749      0.791      0.481
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     86/100      4.19G      1.117      1.421      1.471         41        640: 100% ━━━━━━━━━━━━ 719/719 5.6it/s 2:09<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.6it/s 6.2s0.2s
+                   all       1095       1341      0.843      0.746       0.79      0.481
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     87/100      4.17G      1.113      1.412       1.47         40        640: 100% ━━━━━━━━━━━━ 719/719 5.6it/s 2:09<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.7it/s 6.2s0.2s
+                   all       1095       1341      0.841      0.746       0.79      0.481
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     88/100      4.15G      1.108       1.41      1.462         58        640: 100% ━━━━━━━━━━━━ 719/719 5.6it/s 2:09<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.6it/s 6.2s0.2s
+                   all       1095       1341      0.857      0.736       0.79      0.482
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+     89/100      4.17G      1.101      1.399       1.46         31        640: 100% ━━━━━━━━━━━━ 719/719 5.6it/s 2:09<0.2s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 35/35 5.6it/s 6.2s0.2s
+                   all       1095       1341      0.868       0.73      0.792      0.482
+EarlyStopping: Training stopped early as no improvement observed in last 20 epochs. Best results observed at epoch 69, best model saved as best.pt.
+To update EarlyStopping(patience=20) pass a new patience value, i.e. `patience=300` or use `patience=0` to disable EarlyStopping.
+
+89 epochs completed in 3.511 hours.
+Optimizer stripped from C:\Users\Thomas Shaw\Programs\COMP9517\outputs\2.Detector\Yolo\yolo11n_agropest_offline3\weights\last.pt, 5.5MB
+Optimizer stripped from C:\Users\Thomas Shaw\Programs\COMP9517\outputs\2.Detector\Yolo\yolo11n_agropest_offline3\weights\best.pt, 5.5MB

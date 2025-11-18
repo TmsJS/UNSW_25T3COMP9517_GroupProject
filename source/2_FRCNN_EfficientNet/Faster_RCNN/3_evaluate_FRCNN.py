@@ -193,7 +193,7 @@ def run_coco_eval(model, loader, device, gt_json, save_json):
 # ----------------------------------------------------------
 # 3. overall Precision / Recall (IoU > 0.5)
 # ----------------------------------------------------------
-def compute_overall_precision_recall(model, loader, device, score_thr=0.01):
+def compute_overall_precision_recall(model, loader, device, score_thr=0.7):
     TP = FP = FN = 0
 
     model.eval()

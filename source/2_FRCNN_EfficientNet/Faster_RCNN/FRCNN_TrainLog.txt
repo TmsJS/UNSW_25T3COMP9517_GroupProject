@@ -1,0 +1,468 @@
+(env) thomas@LAPTOP-BD48PUOE:~/My_Programs/COMP9517_CV$ python3 /home/thomas/My_Programs/COMP9517_CV/source/2_FRCNN_Effi
+cientNet/Faster_RCNN/1_train_faster_RCNN.py
+Train images: 11502, Val images: 1095
+FasterRCNN Trainer:
+Python-3.10.12  torch-2.2.2+cu118  CUDA:NVIDIA GeForce RTX 4060 Laptop GPU
+Model: FasterRCNN
+Layers: 83, Parameters: 41,355,536, Trainable: 41,133,136
+Optimizer: SGD {'lr': 0.005, 'momentum': 0.9, 'dampening': 0, 'weight_decay': 0.0005, 'nesterov': False, 'maximize': False, 'foreach': None, 'differentiable': False}
+Scheduler: MultiStepLR
+Saving results to: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN
+Start training for 40 epochs (batch_size=6)
+
+Warmup started — freezing backbone for 1000 iterations
+Training [Epoch 1/40]:   0%|                                                                   | 0/1917 [00:00<?, ?it/s]/home/thomas/My_Programs/COMP9517_CV/source/0_Data_Prep/env/lib/python3.10/site-packages/torch/nn/modules/conv.py:456: UserWarning: Applied workaround for CuDNN issue, install nvrtc.so (Triggered internally at ../aten/src/ATen/native/cudnn/Conv_v8.cpp:80.)
+  return F.conv2d(input, weight, bias, self.stride,
+Training [Epoch 1/40]:  52%|██████████████████████▉                     | 999/1917 [05:12<04:41,  3.26it/s, loss=0.1744]Warmup finished — unfreezing backbone
+Training [Epoch 1/40]: 100%|███████████████████████████████████████████| 1917/1917 [15:12<00:00,  2.10it/s, loss=0.1994]
+[Epoch 1] Train Loss = 0.2578
+Running COCO evaluation for Epoch 1 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [01:00<00:00,  9.12it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch1.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.09s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.50s).
+Accumulating evaluation results...
+DONE (t=0.15s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.297
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.596
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.263
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.015
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.310
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.398
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.464
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.470
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.097
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.492
+[Epoch 1] COCO mAP50:95 = 0.2972, mAP50 = 0.5961
+ → New best model saved! (mAP50:95=0.2972)
+Training [Epoch 2/40]: 100%|███████████████████████████████████████████| 1917/1917 [20:43<00:00,  1.54it/s, loss=0.0873]
+[Epoch 2] Train Loss = 0.1814
+Running COCO evaluation for Epoch 2 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [01:00<00:00,  9.11it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch2.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.01s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.34s).
+Accumulating evaluation results...
+DONE (t=0.10s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.368
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.710
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.349
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.036
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.383
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.436
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.492
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.495
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.082
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.518
+[Epoch 2] COCO mAP50:95 = 0.3684, mAP50 = 0.7098
+ → New best model saved! (mAP50:95=0.3684)
+Training [Epoch 3/40]: 100%|███████████████████████████████████████████| 1917/1917 [20:47<00:00,  1.54it/s, loss=0.1107]
+[Epoch 3] Train Loss = 0.1569
+Running COCO evaluation for Epoch 3 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [00:59<00:00,  9.24it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch3.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.01s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.30s).
+Accumulating evaluation results...
+DONE (t=0.09s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.380
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.729
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.359
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.029
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.396
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.442
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.491
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.495
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.055
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.519
+[Epoch 3] COCO mAP50:95 = 0.3796, mAP50 = 0.7292
+ → New best model saved! (mAP50:95=0.3796)
+Training [Epoch 4/40]: 100%|███████████████████████████████████████████| 1917/1917 [20:40<00:00,  1.55it/s, loss=0.1465]
+[Epoch 4] Train Loss = 0.1420
+Running COCO evaluation for Epoch 4 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [00:58<00:00,  9.32it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch4.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.02s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.40s).
+Accumulating evaluation results...
+DONE (t=0.12s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.346
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.683
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.307
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.030
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.363
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.422
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.488
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.493
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.089
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.516
+[Epoch 4] COCO mAP50:95 = 0.3457, mAP50 = 0.6831
+ → [Early stop]No improvement (1/5)
+Training [Epoch 5/40]: 100%|███████████████████████████████████████████| 1917/1917 [20:42<00:00,  1.54it/s, loss=0.0667]
+[Epoch 5] Train Loss = 0.1328
+Running COCO evaluation for Epoch 5 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [00:59<00:00,  9.22it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch5.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.01s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.31s).
+Accumulating evaluation results...
+DONE (t=0.09s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.389
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.740
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.362
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.042
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.407
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.445
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.496
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.500
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.074
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.523
+[Epoch 5] COCO mAP50:95 = 0.3895, mAP50 = 0.7399
+ → New best model saved! (mAP50:95=0.3895)
+Training [Epoch 6/40]: 100%|███████████████████████████████████████████| 1917/1917 [20:43<00:00,  1.54it/s, loss=0.1238]
+[Epoch 6] Train Loss = 0.1259
+Running COCO evaluation for Epoch 6 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [00:58<00:00,  9.39it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch6.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.04s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.28s).
+Accumulating evaluation results...
+DONE (t=0.09s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.337
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.646
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.316
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.015
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.353
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.418
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.454
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.455
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.024
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.478
+[Epoch 6] COCO mAP50:95 = 0.3375, mAP50 = 0.6459
+ → [Early stop]No improvement (1/5)
+Training [Epoch 7/40]: 100%|███████████████████████████████████████████| 1917/1917 [20:42<00:00,  1.54it/s, loss=0.2227]
+[Epoch 7] Train Loss = 0.1236
+Running COCO evaluation for Epoch 7 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [00:59<00:00,  9.21it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch7.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.05s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.33s).
+Accumulating evaluation results...
+DONE (t=0.10s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.395
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.733
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.387
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.042
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.414
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.461
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.512
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.516
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.133
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.538
+[Epoch 7] COCO mAP50:95 = 0.3953, mAP50 = 0.7335
+ → New best model saved! (mAP50:95=0.3953)
+Training [Epoch 8/40]: 100%|███████████████████████████████████████████| 1917/1917 [20:44<00:00,  1.54it/s, loss=0.0792]
+[Epoch 8] Train Loss = 0.1194
+Running COCO evaluation for Epoch 8 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [00:59<00:00,  9.20it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch8.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.05s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.32s).
+Accumulating evaluation results...
+DONE (t=0.10s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.376
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.699
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.365
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.047
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.396
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.435
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.494
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.499
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.131
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.521
+[Epoch 8] COCO mAP50:95 = 0.3761, mAP50 = 0.6991
+ → [Early stop]No improvement (1/5)
+Training [Epoch 9/40]: 100%|███████████████████████████████████████████| 1917/1917 [20:35<00:00,  1.55it/s, loss=0.1027]
+[Epoch 9] Train Loss = 0.1196
+Running COCO evaluation for Epoch 9 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [00:58<00:00,  9.30it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch9.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.01s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.32s).
+Accumulating evaluation results...
+DONE (t=0.09s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.396
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.736
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.390
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.028
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.414
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.448
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.502
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.504
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.082
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.527
+[Epoch 9] COCO mAP50:95 = 0.3959, mAP50 = 0.7355
+ → New best model saved! (mAP50:95=0.3959)
+Training [Epoch 10/40]: 100%|██████████████████████████████████████████| 1917/1917 [20:27<00:00,  1.56it/s, loss=0.1013]
+[Epoch 10] Train Loss = 0.1162
+Running COCO evaluation for Epoch 10 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [00:57<00:00,  9.47it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch10.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.01s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.27s).
+Accumulating evaluation results...
+DONE (t=0.08s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.383
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.708
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.368
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.043
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.399
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.447
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.498
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.500
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.086
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.523
+[Epoch 10] COCO mAP50:95 = 0.3831, mAP50 = 0.7080
+ → [Early stop]No improvement (1/5)
+Training [Epoch 11/40]: 100%|██████████████████████████████████████████| 1917/1917 [20:34<00:00,  1.55it/s, loss=0.0785]
+[Epoch 11] Train Loss = 0.1148
+Running COCO evaluation for Epoch 11 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [00:59<00:00,  9.18it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch11.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.01s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.26s).
+Accumulating evaluation results...
+DONE (t=0.07s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.385
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.711
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.384
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.032
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.403
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.445
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.485
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.487
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.053
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.511
+[Epoch 11] COCO mAP50:95 = 0.3850, mAP50 = 0.7112
+ → [Early stop]No improvement (2/5)
+Training [Epoch 12/40]: 100%|██████████████████████████████████████████| 1917/1917 [20:42<00:00,  1.54it/s, loss=0.1298]
+[Epoch 12] Train Loss = 0.1173
+Running COCO evaluation for Epoch 12 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [00:59<00:00,  9.20it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch12.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.04s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.26s).
+Accumulating evaluation results...
+DONE (t=0.08s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.377
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.719
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.358
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.028
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.394
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.446
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.485
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.486
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.043
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.511
+[Epoch 12] COCO mAP50:95 = 0.3768, mAP50 = 0.7187
+ → [Early stop]No improvement (3/5)
+Training [Epoch 13/40]: 100%|██████████████████████████████████████████| 1917/1917 [20:43<00:00,  1.54it/s, loss=0.0938]
+[Epoch 13] Train Loss = 0.1139
+Running COCO evaluation for Epoch 13 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [00:59<00:00,  9.20it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch13.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.01s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.30s).
+Accumulating evaluation results...
+DONE (t=0.08s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.390
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.730
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.365
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.026
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.409
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.447
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.494
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.495
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.050
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.519
+[Epoch 13] COCO mAP50:95 = 0.3897, mAP50 = 0.7295
+ → [Early stop]No improvement (4/5)
+Training [Epoch 14/40]: 100%|██████████████████████████████████████████| 1917/1917 [20:43<00:00,  1.54it/s, loss=0.0767]
+[Epoch 14] Train Loss = 0.1095
+Running COCO evaluation for Epoch 14 ...
+Evaluating FRCNN: 100%|███████████████████████████████████████████████████████████████| 548/548 [00:58<00:00,  9.41it/s]
+Saved pred json: /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/pred_epoch14.json
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.01s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.26s).
+Accumulating evaluation results...
+DONE (t=0.08s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.377
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.718
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.351
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.034
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.393
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.439
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.483
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.485
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.067
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.508
+[Epoch 14] COCO mAP50:95 = 0.3768, mAP50 = 0.7178
+ → [Early stop]No improvement (5/5)
+Early stopping triggered.
+
+Training completed.
+Best COCO mAP50:95 = 0.3959
