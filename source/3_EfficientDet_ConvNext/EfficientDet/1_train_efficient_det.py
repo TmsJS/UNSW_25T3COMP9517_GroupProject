@@ -1,6 +1,5 @@
-from effdet import  EfficientDet, DetBenchTrain
 from effdet.efficientdet import HeadNet
-from effdet import create_model, DetBenchTrain, DetBenchPredict
+from effdet import create_model, EfficientDet, DetBenchTrain, DetBenchPredict
 import os, random, json, torch, torchvision
 from torchvision.transforms import functional as F
 from torch.utils.data import DataLoader, Dataset

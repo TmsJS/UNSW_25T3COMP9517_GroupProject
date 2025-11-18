@@ -8,7 +8,7 @@ from pathlib import Path
 # =========================================================
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = PROJECT_ROOT / "datasets/raw"
-OUT_DIR = PROJECT_ROOT / "outputs/0_class_distribution"
+OUT_DIR = PROJECT_ROOT / "outputs/1_class_distribution"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 print("Project root:", PROJECT_ROOT)

@@ -1,0 +1,73 @@
+(env) thomas@LAPTOP-BD48PUOE:~/My_Programs/COMP9517_CV/source$ python3 /home/thomas/My_Programs/COMP9517_CV/source/0_Data_Prep/5_analyze_small_ratio.py
+
+===== Analyzing split: train =====
+images: /home/thomas/My_Programs/COMP9517_CV/datasets/raw/train/images
+labels: /home/thomas/My_Programs/COMP9517_CV/datasets/raw/train/labels
+
+--- Global Stats ---
+Total boxes: 15282
+Small (<1024 px): 42 (0.3%)
+Medium (1024~9216 px): 1649 (10.8%)
+Large (>9216 px): 13591 (88.9%)
+
+--- Per Class Average Area ---
+Ants          avg_area= 68982.8 px   min=  112.5   max=405120.0   count=2231
+Bees          avg_area= 85517.0 px   min=  364.0   max=409600.0   count=1596
+Beetles       avg_area=107690.0 px   min= 1128.0   max=409600.0   count=1058
+Caterpillars  avg_area= 72250.3 px   min=   59.0   max=400640.0   count=1740
+Earthworms    avg_area=104543.8 px   min= 1667.5   max=409600.0   count=1083
+Earwigs       avg_area=146471.7 px   min=  760.5   max=409600.0   count=1182
+Grasshoppers  avg_area=177080.5 px   min= 5827.5   max=409600.0   count=1071
+Moths         avg_area=279900.5 px   min=26520.0   max=409600.0   count=1062
+Slugs         avg_area=139444.4 px   min= 1539.0   max=409600.0   count=918
+Snails        avg_area=163591.0 px   min=   14.0   max=409600.0   count=1199
+Wasps         avg_area=216563.7 px   min= 4552.2   max=409600.0   count=1167
+Weevils       avg_area=230916.3 px   min=   11.2   max=409600.0   count=975
+
+===== Analyzing split: valid =====
+images: /home/thomas/My_Programs/COMP9517_CV/datasets/raw/valid/images
+labels: /home/thomas/My_Programs/COMP9517_CV/datasets/raw/valid/labels
+
+--- Global Stats ---
+Total boxes: 1341
+Small (<1024 px): 8 (0.6%)
+Medium (1024~9216 px): 93 (6.9%)
+Large (>9216 px): 1240 (92.5%)
+
+--- Per Class Average Area ---
+Ants          avg_area= 67871.4 px   min= 1076.8   max=380800.0   count=178
+Bees          avg_area= 99609.9 px   min= 9898.0   max=333324.0   count=110
+Beetles       avg_area= 95504.0 px   min= 3111.5   max=309330.0   count=100
+Caterpillars  avg_area= 70011.9 px   min=  477.2   max=363609.0   count=139
+Earthworms    avg_area= 84102.4 px   min=  800.0   max=328205.5   count=72
+Earwigs       avg_area=132960.0 px   min= 1050.0   max=404487.0   count=104
+Grasshoppers  avg_area=139378.3 px   min= 9747.0   max=340180.5   count=102
+Moths         avg_area=245455.0 px   min=72842.2   max=383410.5   count=101
+Slugs         avg_area=108591.9 px   min= 3385.5   max=307830.0   count=91
+Snails        avg_area=147880.5 px   min=16763.2   max=317791.5   count=107
+Wasps         avg_area=193200.0 px   min= 4812.5   max=388223.0   count=132
+Weevils       avg_area=205399.3 px   min=38332.0   max=398720.0   count=105
+
+===== Analyzing split: test =====
+images: /home/thomas/My_Programs/COMP9517_CV/datasets/raw/test/images
+labels: /home/thomas/My_Programs/COMP9517_CV/datasets/raw/test/labels
+
+--- Global Stats ---
+Total boxes: 689
+Small (<1024 px): 0 (0.0%)
+Medium (1024~9216 px): 66 (9.6%)
+Large (>9216 px): 623 (90.4%)
+
+--- Per Class Average Area ---
+Ants          avg_area= 83494.6 px   min= 3400.0   max=289789.5   count=87
+Bees          avg_area= 96637.3 px   min=15267.5   max=261118.0   count=44
+Beetles       avg_area= 95942.5 px   min= 6520.5   max=319176.0   count=44
+Caterpillars  avg_area= 61042.2 px   min= 2814.0   max=272712.0   count=93
+Earthworms    avg_area= 83724.7 px   min= 2348.5   max=274537.0   count=40
+Earwigs       avg_area=111963.4 px   min= 3217.5   max=329568.8   count=73
+Grasshoppers  avg_area= 98364.5 px   min= 3666.0   max=305532.5   count=55
+Moths         avg_area=232813.7 px   min=74925.0   max=350665.0   count=47
+Slugs         avg_area=122627.0 px   min= 3219.8   max=346840.0   count=51
+Snails        avg_area=136516.9 px   min=25520.0   max=309687.5   count=50
+Wasps         avg_area=206170.6 px   min=67445.0   max=346580.0   count=47
+Weevils       avg_area=193468.2 px   min=34156.8   max=370151.2   count=58
