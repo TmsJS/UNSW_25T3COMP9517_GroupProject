@@ -1,0 +1,55 @@
+(env) thomas@LAPTOP-BD48PUOE:~/My_Programs/COMP9517_CV$ python3 /home/thomas/My_Programs/COMP9517_CV/source/2_FRCNN_EfficientNet/Faster_RCNN/3_evaluate_FRCNN.py
+FRCNN model loaded successfully.
+Running FRCNN inference:   0%|                                                                  | 0/274 [00:00<?, ?it/s]/home/thomas/My_Programs/COMP9517_CV/source/0_Data_Prep/env/lib/python3.10/site-packages/torch/nn/modules/conv.py:456: UserWarning: Applied workaround for CuDNN issue, install nvrtc.so (Triggered internally at ../aten/src/ATen/native/cudnn/Conv_v8.cpp:80.)
+  return F.conv2d(input, weight, bias, self.stride,
+Running FRCNN inference: 100%|████████████████████████████████████████████████████████| 274/274 [01:03<00:00,  4.29it/s]
+loading annotations into memory...
+Done (t=0.00s)
+creating index...
+index created!
+Loading and preparing results...
+DONE (t=0.01s)
+creating index...
+index created!
+Running per image evaluation...
+Evaluate annotation type *bbox*
+DONE (t=0.30s).
+Accumulating evaluation results...
+DONE (t=0.09s).
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.394
+ Average Precision  (AP) @[ IoU=0.50      | area=   all | maxDets=100 ] = 0.734
+ Average Precision  (AP) @[ IoU=0.75      | area=   all | maxDets=100 ] = 0.388
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.028
+ Average Precision  (AP) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.412
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=  1 ] = 0.448
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets= 10 ] = 0.500
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=   all | maxDets=100 ] = 0.502
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= small | maxDets=100 ] = 0.000
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area=medium | maxDets=100 ] = 0.082
+ Average Recall     (AR) @[ IoU=0.50:0.95 | area= large | maxDets=100 ] = 0.524
+Computing P/R: 100%|██████████████████████████████████████████████████████████████████| 274/274 [01:17<00:00,  3.51it/s]
+
+================== CLASS-WISE RESULTS ==================
+Class            Images   Instances         P         R      AP50     AP50-95
+----------------------------------------------------------------------
+all                1095        1341     0.847     0.673     0.734       0.394
+Ants                 96         178     0.230     0.826     0.689       0.230
+Bees                 99         110     0.381     0.873     0.817       0.381
+Beetles              89         100     0.228     0.860     0.546       0.228
+Caterpillars         77         139     0.182     0.590     0.411       0.182
+Earthworms           53          72     0.225     0.625     0.459       0.225
+Earwigs              91         104     0.385     0.846     0.741       0.385
+Grasshoppers         98         102     0.392     0.902     0.771       0.392
+Moths               100         101     0.682     1.000     0.971       0.682
+Slugs                77          91     0.272     0.758     0.586       0.272
+Snails               99         107     0.577     0.981     0.939       0.577
+Wasps               116         132     0.573     0.939     0.901       0.573
+Weevils             104         105     0.604     0.990     0.971       0.604
+
+FRCNN Evaluation completed!
+mAP@0.5: 0.7335
+mAP@0.5:0.95: 0.3942
+Precision: 0.8467
+Recall: 0.6733
+Saved metrics to /home/thomas/My_Programs/COMP9517_CV/outputs/2.Detector/Faster_RCNN/FRCNN_eval/FRCNN_metrics.json

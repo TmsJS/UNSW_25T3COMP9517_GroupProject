@@ -1,0 +1,107 @@
+Epoch 1/40: 100%|████████████████████████████| 1911/1911 [03:49<00:00,  8.34it/s, train_loss=0.8495]
+Validating: 100%|████████████████| 168/168 [00:19<00:00,  8.72it/s, val_loss=0.3913, val_acc=0.8822]
+
+
+Epoch 01/40 | train_loss=0.8495 | val_loss=0.3913 | val_acc=88.2177% | lr=0.000100
+[save] best acc=88.2177% -> outputs/3.Classifier/EfficientNet/efficientnet_b4_best.pth
+
+Epoch 2/40: 100%|████████████████████████████| 1911/1911 [03:43<00:00,  8.54it/s, train_loss=0.3525]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 17.93it/s, val_loss=0.3289, val_acc=0.9128]
+
+
+Epoch 02/40 | train_loss=0.3525 | val_loss=0.3289 | val_acc=91.2752% | lr=0.000099
+[save] best acc=91.2752% -> outputs/3.Classifier/EfficientNet/efficientnet_b4_best.pth
+
+Epoch 3/40: 100%|████████████████████████████| 1911/1911 [03:41<00:00,  8.62it/s, train_loss=0.2380]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 18.28it/s, val_loss=0.3104, val_acc=0.9120]
+
+
+Epoch 03/40 | train_loss=0.2380 | val_loss=0.3104 | val_acc=91.2006% | lr=0.000099
+
+Epoch 4/40: 100%|████████████████████████████| 1911/1911 [03:42<00:00,  8.59it/s, train_loss=0.1677]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 17.87it/s, val_loss=0.3595, val_acc=0.9045]
+
+
+Epoch 04/40 | train_loss=0.1677 | val_loss=0.3595 | val_acc=90.4549% | lr=0.000098
+
+Epoch 5/40: 100%|████████████████████████████| 1911/1911 [03:43<00:00,  8.54it/s, train_loss=0.1242]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 18.26it/s, val_loss=0.3770, val_acc=0.9113]
+
+
+Epoch 05/40 | train_loss=0.1242 | val_loss=0.3770 | val_acc=91.1260% | lr=0.000096
+
+Epoch 6/40: 100%|████████████████████████████| 1911/1911 [03:42<00:00,  8.59it/s, train_loss=0.0987]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 17.54it/s, val_loss=0.3677, val_acc=0.9128]
+
+
+Epoch 06/40 | train_loss=0.0987 | val_loss=0.3677 | val_acc=91.2752% | lr=0.000095
+
+Epoch 7/40: 100%|████████████████████████████| 1911/1911 [03:43<00:00,  8.56it/s, train_loss=0.0746]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 17.76it/s, val_loss=0.4419, val_acc=0.9038]
+
+
+Epoch 07/40 | train_loss=0.0746 | val_loss=0.4419 | val_acc=90.3803% | lr=0.000093
+
+Epoch 8/40: 100%|████████████████████████████| 1911/1911 [03:43<00:00,  8.55it/s, train_loss=0.0630]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 17.92it/s, val_loss=0.4420, val_acc=0.9068]
+
+
+Epoch 08/40 | train_loss=0.0630 | val_loss=0.4420 | val_acc=90.6786% | lr=0.000090
+
+Epoch 9/40: 100%|████████████████████████████| 1911/1911 [03:43<00:00,  8.55it/s, train_loss=0.0519]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 17.62it/s, val_loss=0.4333, val_acc=0.9142]
+
+
+Epoch 09/40 | train_loss=0.0519 | val_loss=0.4333 | val_acc=91.4243% | lr=0.000088
+[save] best acc=91.4243% -> outputs/3.Classifier/EfficientNet/efficientnet_b4_best.pth
+
+Epoch 10/40: 100%|███████████████████████████| 1911/1911 [03:42<00:00,  8.59it/s, train_loss=0.0436]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 17.68it/s, val_loss=0.4397, val_acc=0.9105]
+
+
+Epoch 10/40 | train_loss=0.0436 | val_loss=0.4397 | val_acc=91.0515% | lr=0.000085
+
+Epoch 11/40: 100%|███████████████████████████| 1911/1911 [03:44<00:00,  8.52it/s, train_loss=0.0373]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 17.95it/s, val_loss=0.4976, val_acc=0.9083]
+
+
+Epoch 11/40 | train_loss=0.0373 | val_loss=0.4976 | val_acc=90.8277% | lr=0.000082
+
+Epoch 12/40: 100%|███████████████████████████| 1911/1911 [03:42<00:00,  8.59it/s, train_loss=0.0335]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 17.56it/s, val_loss=0.5059, val_acc=0.9098]
+
+
+Epoch 12/40 | train_loss=0.0335 | val_loss=0.5059 | val_acc=90.9769% | lr=0.000079
+
+Epoch 13/40: 100%|███████████████████████████| 1911/1911 [03:42<00:00,  8.60it/s, train_loss=0.0285]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 17.95it/s, val_loss=0.5111, val_acc=0.9128]
+
+
+Epoch 13/40 | train_loss=0.0285 | val_loss=0.5111 | val_acc=91.2752% | lr=0.000076
+
+Epoch 14/40: 100%|███████████████████████████| 1911/1911 [03:43<00:00,  8.55it/s, train_loss=0.0292]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 17.03it/s, val_loss=0.5001, val_acc=0.9045]
+
+
+Epoch 14/40 | train_loss=0.0292 | val_loss=0.5001 | val_acc=90.4549% | lr=0.000073
+
+Epoch 15/40: 100%|███████████████████████████| 1911/1911 [03:44<00:00,  8.50it/s, train_loss=0.0218]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 17.96it/s, val_loss=0.6120, val_acc=0.9045]
+
+
+Epoch 15/40 | train_loss=0.0218 | val_loss=0.6120 | val_acc=90.4549% | lr=0.000069
+
+Epoch 16/40: 100%|███████████████████████████| 1911/1911 [03:42<00:00,  8.60it/s, train_loss=0.0202]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 18.04it/s, val_loss=0.5387, val_acc=0.9053]
+
+
+Epoch 16/40 | train_loss=0.0202 | val_loss=0.5387 | val_acc=90.5295% | lr=0.000065
+
+Epoch 17/40: 100%|███████████████████████████| 1911/1911 [03:42<00:00,  8.58it/s, train_loss=0.0204]
+Validating: 100%|████████████████| 168/168 [00:09<00:00, 18.02it/s, val_loss=0.5748, val_acc=0.9083]
+
+
+Epoch 17/40 | train_loss=0.0204 | val_loss=0.5748 | val_acc=90.8277% | lr=0.000062
+[early stop] no improve in 8 epochs. best acc=91.4243%
+[done] Best val acc: 91.4243%
+[plot] Saved to outputs/3.Classifier/EfficientNet/training_curve_effnet_b4.png

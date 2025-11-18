@@ -1,0 +1,40 @@
+Epoch 1/20:   0%|                                                           | 0/239 [00:00<?, ?it/s]D:\anaconda3\Lib\site-packages\timm\layers\attention.py:83: UserWarning: 1Torch was not compiled with flash attention. (Triggered internally at ..\aten\src\ATen\native\transformers\cuda\sdp_utils.cpp:263.)
+  x = F.scaled_dot_product_attention(
+Epoch 1/20: 100%|██████████████████████████████| 239/239 [01:56<00:00,  2.06it/s, train_loss=0.3028]
+
+
+Epoch 01/20 | train_loss=0.3028 | val_loss=0.2606 | val_acc=93.4377% | lr=0.000030
+[save] best @ acc=93.4377% -> outputs/3.Classifier/ViT/vit_b16_best.pth
+
+Epoch 2/20: 100%|██████████████████████████████| 239/239 [01:55<00:00,  2.06it/s, train_loss=0.0689]
+
+
+Epoch 02/20 | train_loss=0.0689 | val_loss=0.3056 | val_acc=92.6920% | lr=0.000029
+
+Epoch 3/20: 100%|██████████████████████████████| 239/239 [01:55<00:00,  2.07it/s, train_loss=0.0486]
+
+
+Epoch 03/20 | train_loss=0.0486 | val_loss=0.3396 | val_acc=92.3937% | lr=0.000028
+
+Epoch 4/20: 100%|██████████████████████████████| 239/239 [01:53<00:00,  2.10it/s, train_loss=0.0242]
+
+
+Epoch 04/20 | train_loss=0.0242 | val_loss=0.3954 | val_acc=93.1394% | lr=0.000027
+
+Epoch 5/20: 100%|██████████████████████████████| 239/239 [01:55<00:00,  2.07it/s, train_loss=0.0293]
+
+
+Epoch 05/20 | train_loss=0.0293 | val_loss=0.4483 | val_acc=91.5735% | lr=0.000026
+
+Epoch 6/20: 100%|██████████████████████████████| 239/239 [01:55<00:00,  2.07it/s, train_loss=0.0209]
+
+
+Epoch 06/20 | train_loss=0.0209 | val_loss=0.4950 | val_acc=91.1260% | lr=0.000024
+
+Epoch 7/20: 100%|██████████████████████████████| 239/239 [01:54<00:00,  2.08it/s, train_loss=0.0075]
+
+
+Epoch 07/20 | train_loss=0.0075 | val_loss=0.4284 | val_acc=92.8412% | lr=0.000022
+[Early stop] no improve in 6 epochs. best acc=93.4377%
+[done] Best val acc: 93.4377%
+[plot] Saved to outputs/3.Classifier/ViT/training_curve_seaborn.png

@@ -1,0 +1,26 @@
+(env) thomas@LAPTOP-BD48PUOE:~/My_Programs/COMP9517_CV$ python3 /home/thomas/My_Programs/COMP9517_CV/source/2_FRCNN_EfficientNet/Faster_RCNN/2_find_FRCNN_f1_score.py
+FRCNN model loaded successfully.
+/home/thomas/My_Programs/COMP9517_CV/source/0_Data_Prep/env/lib/python3.10/site-packages/torch/nn/modules/conv.py:456: UserWarning: Applied workaround for CuDNN issue, install nvrtc.so (Triggered internally at ../aten/src/ATen/native/cudnn/Conv_v8.cpp:80.)
+  return F.conv2d(input, weight, bias, self.stride,
+th=0.00 | P=0.222, R=0.893, F1=0.356
+th=0.05 | P=0.222, R=0.893, F1=0.356
+th=0.10 | P=0.315, R=0.874, F1=0.463
+th=0.15 | P=0.379, R=0.860, F1=0.526
+th=0.20 | P=0.432, R=0.852, F1=0.573
+th=0.25 | P=0.479, R=0.845, F1=0.611
+th=0.30 | P=0.522, R=0.833, F1=0.642
+th=0.35 | P=0.558, R=0.825, F1=0.665
+th=0.40 | P=0.592, R=0.809, F1=0.683
+th=0.45 | P=0.621, R=0.800, F1=0.699
+th=0.50 | P=0.655, R=0.781, F1=0.713
+th=0.55 | P=0.689, R=0.771, F1=0.728
+th=0.60 | P=0.723, R=0.754, F1=0.738
+th=0.65 | P=0.748, R=0.737, F1=0.742
+th=0.70 | P=0.778, R=0.721, F1=0.748
+th=0.75 | P=0.810, R=0.694, F1=0.747
+th=0.80 | P=0.847, R=0.673, F1=0.750
+th=0.85 | P=0.876, R=0.646, F1=0.744
+th=0.90 | P=0.904, R=0.593, F1=0.716
+th=0.95 | P=0.949, R=0.503, F1=0.658
+
+Best threshold: (0.7999999999999999, 0.846743295018346, 0.6732673267321605, 0.7501060665402418)

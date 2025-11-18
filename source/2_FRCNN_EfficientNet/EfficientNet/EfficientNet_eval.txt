@@ -1,0 +1,23 @@
+Loaded model on: cuda
+EfficientNet Classification Report: 
+              precision    recall  f1-score   support
+
+        Ants     0.9213    0.9213    0.9213       178
+        Bees     0.9091    0.9091    0.9091       110
+     Beetles     0.8190    0.8600    0.8390       100
+Caterpillars     0.8438    0.7770    0.8090       139
+  Earthworms     0.8676    0.8194    0.8429        72
+     Earwigs     0.8846    0.8846    0.8846       104
+Grasshoppers     0.9189    1.0000    0.9577       102
+       Moths     0.9434    0.9901    0.9662       101
+       Slugs     0.9036    0.8242    0.8621        91
+      Snails     0.9550    0.9907    0.9725       107
+       Wasps     1.0000    0.9848    0.9924       132
+     Weevils     0.9720    0.9905    0.9811       105
+
+    accuracy                         0.9142      1341
+   macro avg     0.9115    0.9126    0.9115      1341
+weighted avg     0.9136    0.9142    0.9134      1341
+
+AUC (OVR): 0.9908
+AUC (OVO): 0.9910

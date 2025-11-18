@@ -1,0 +1,33 @@
+Epoch 1/60: 100%|██████████████████████████████| 478/478 [08:42<00:00,  1.09s/it, train_loss=0.4619]
+Validating: 100%|██████████████████| 42/42 [00:41<00:00,  1.01it/s, val_loss=0.3712, val_acc=0.8881]
+
+
+Epoch 01/60 | train_loss=0.4619 | val_loss=0.3712 | val_acc=88.8143% | lr=0.000300
+[save] best acc 88.8143% -> outputs/3.Classifier/ConvNeXt/convnext_base_best.pth
+
+Epoch 2/60: 100%|██████████████████████████████| 478/478 [08:34<00:00,  1.08s/it, train_loss=0.2229]
+Validating: 100%|██████████████████| 42/42 [00:31<00:00,  1.35it/s, val_loss=0.4984, val_acc=0.8665]
+
+
+Epoch 02/60 | train_loss=0.2229 | val_loss=0.4984 | val_acc=86.6518% | lr=0.000299
+
+Epoch 3/60: 100%|██████████████████████████████| 478/478 [07:57<00:00,  1.00it/s, train_loss=0.1743]
+Validating: 100%|██████████████████| 42/42 [00:32<00:00,  1.30it/s, val_loss=0.5052, val_acc=0.8747]
+
+
+Epoch 03/60 | train_loss=0.1743 | val_loss=0.5052 | val_acc=87.4720% | lr=0.000298
+
+Epoch 4/60: 100%|██████████████████████████████| 478/478 [08:02<00:00,  1.01s/it, train_loss=0.1523]
+Validating: 100%|██████████████████| 42/42 [00:31<00:00,  1.34it/s, val_loss=0.5182, val_acc=0.8747]
+
+
+Epoch 04/60 | train_loss=0.1523 | val_loss=0.5182 | val_acc=87.4720% | lr=0.000297
+
+Epoch 5/60: 100%|██████████████████████████████| 478/478 [08:01<00:00,  1.01s/it, train_loss=0.1225]
+Validating: 100%|██████████████████| 42/42 [00:31<00:00,  1.34it/s, val_loss=0.5194, val_acc=0.8762]
+
+
+Epoch 05/60 | train_loss=0.1225 | val_loss=0.5194 | val_acc=87.6212% | lr=0.000295
+[early stop]
+[DONE] Best val acc = 88.8143%
+[plot] Saved to outputs/3.Classifier/ConvNeXt/training_curve.png

@@ -1,0 +1,29 @@
+Start Evaluating Trained Yolo...
+Ultralytics 8.3.227  Python-3.12.4 torch-2.2.2+cu118 CPU (Intel Core i7-14650HX)
+YOLO11n summary (fused): 100 layers, 2,584,492 parameters, 0 gradients, 6.3 GFLOPs
+val: Fast image access  (ping: 0.10.0 ms, read: 130.723.0 MB/s, size: 36.9 KB)
+val: Scanning C:\Users\Thomas Shaw\Programs\COMP9517\datasets\raw\valid\labels.cache... 1095 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 1095/1095 1.1Mit/s 0.0s
+                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 69/69 1.5it/s 44.9s0.6ss
+                   all       1095       1341      0.852      0.746      0.825      0.536
+                  Ants         96        178      0.789      0.691      0.781      0.344
+                  Bees         99        110      0.922      0.827      0.909      0.481
+               Beetles         89        100      0.753      0.642      0.725      0.393
+          Caterpillars         77        139      0.821      0.463      0.637      0.368
+            Earthworms         53         72      0.688      0.417      0.585      0.387
+               Earwigs         91        104      0.869      0.764      0.833      0.501
+          Grasshoppers         98        102      0.756      0.725        0.8      0.485
+                 Moths        100        101      0.962       0.96      0.981      0.794
+                 Slugs         77         91      0.786      0.681      0.765      0.547
+                Snails         99        107      0.962      0.942       0.97      0.712
+                 Wasps        116        132      0.975      0.883      0.944      0.689
+               Weevils        104        105      0.944      0.952       0.97       0.73
+Speed: 0.3ms preprocess, 35.6ms inference, 0.0ms loss, 0.3ms postprocess per image
+Saving C:\Users\Thomas Shaw\Programs\COMP9517\runs\detect\val3\predictions.json...
+Results saved to C:\Users\Thomas Shaw\Programs\COMP9517\runs\detect\val3
+
+Yolo's Evaluation has completed!
+mAP@0.5: 0.8251
+mAP@0.5:0.95: 0.5360
+Precision: 0.8522
+Recall: 0.7457
+A Yolo_metrics.json has saved: outputs/2.Detector/Yolo/Yolo_evaluation/Yolo_metrics.json
