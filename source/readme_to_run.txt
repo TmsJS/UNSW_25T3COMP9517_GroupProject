@@ -47,13 +47,16 @@ python3 /home/thomas/My_Programs/COMP9517_CV/source/3_EfficientDet_ConvNext/Conv
 # Step3: Train all the detectors
 # (1.1)Train yolo = yolo11n
 python3 /home/thomas/My_Programs/COMP9517_CV/source/1_Yolo_ViT/Yolo/1_train_Yolo.py
-
 # (1.2)Evaluate yolo = yolo11n
+python3 /home/thomas/My_Programs/COMP9517_CV/source/1_Yolo_ViT/Yolo/2_evaluate_Yolo.py
 
 
-
-# (2)Train Faster_RCNN = fasterrcnn_resnet50_fpn
+# (2.1)Train Faster_RCNN = fasterrcnn_resnet50_fpn
 python3 /home/thomas/My_Programs/COMP9517_CV/source/2_FRCNN_EfficientNet/Faster_RCNN/1_train_faster_RCNN.py
+# (2.2)Evaluate Faster_RCNN = fasterrcnn_resnet50_fpn
+python3 /home/thomas/My_Programs/COMP9517_CV/source/2_FRCNN_EfficientNet/Faster_RCNN/3_evaluate_FRCNN.py
 
-# (3)Train EfficientDet = tf_efficientdet_lite3
+# (3.1)Train EfficientDet = tf_efficientdet_d2
 python3 /home/thomas/My_Programs/COMP9517_CV/source/3_EfficientDet_ConvNext/EfficientDet/1_train_efficient_det.py
+# (3.2)Evaluate EfficientDet = tf_efficientdet_d2
+python3 /home/thomas/My_Programs/COMP9517_CV/source/3_EfficientDet_ConvNext/EfficientDet/2_evaluate_efficient_det.py
